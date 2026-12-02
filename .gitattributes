@@ -1,0 +1,124 @@
+# ==============================================================
+# Ember 仓库统一换行符与文件属性
+# 仓库内文本统一存为 LF，检出时按类型自动转换
+# ==============================================================
+
+* text=auto
+
+# ---------- 需要强制 LF 的文本 ----------
+.gitattributes text eol=lf
+.gitignore text eol=lf
+*.md text eol=lf
+*.markdown text eol=lf
+*.txt text eol=lf
+*.json text eol=lf
+*.jsonc text eol=lf
+*.yml text eol=lf
+*.yaml text eol=lf
+*.toml text eol=lf
+*.xml text eol=lf
+*.properties text eol=lf
+
+# ---------- 配置文件 / 点文件 ----------
+.editorconfig text eol=lf
+.npmrc text eol=lf
+.env text eol=lf
+.env.* text eol=lf
+
+# ---------- 前端 ----------
+*.js text eol=lf
+*.mjs text eol=lf
+*.cjs text eol=lf
+*.ts text eol=lf
+*.tsx text eol=lf
+*.jsx text eol=lf
+*.vue text eol=lf
+*.html text eol=lf
+*.css text eol=lf
+*.scss text eol=lf
+*.less text eol=lf
+*.sass text eol=lf
+*.svg text eol=lf
+
+# ---------- Dart / Flutter ----------
+*.dart text eol=lf
+
+# ---------- Java / Gradle ----------
+*.java text eol=lf
+*.kt text eol=lf
+*.kts text eol=lf
+gradlew text eol=lf
+*.sh text eol=lf
+
+# ---------- Xcode / Apple 平台（要求 LF） ----------
+*.pbxproj text eol=lf
+*.xcconfig text eol=lf
+*.plist text eol=lf
+*.storyboard text eol=lf
+*.xib text eol=lf
+*.entitlements text eol=lf
+*.xcscheme text eol=lf
+*.xccworkspacedata text eol=lf
+*.xcworkspacedata text eol=lf
+*.xcschememanagement text eol=lf
+
+# ---------- 必须是 CRLF 的 Windows 脚本 ----------
+*.bat text eol=crlf
+*.cmd text eol=crlf
+*.ps1 text eol=crlf
+
+# ---------- 不参与 diff / 合并的生成文件 ----------
+pnpm-lock.yaml text eol=lf linguist-generated=true
+pubspec.lock text eol=lf linguist-generated=true
+gradle-wrapper.jar binary
+
+# ---------- 二进制文件 ----------
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.bmp binary
+*.webp binary
+*.ico binary
+*.icns binary
+*.tif binary
+*.tiff binary
+*.psd binary
+*.ai binary
+*.otf binary
+*.ttf binary
+*.woff binary
+*.woff2 binary
+*.eot binary
+*.pdf binary
+*.doc binary
+*.docx binary
+*.xls binary
+*.xlsx binary
+*.ppt binary
+*.pptx binary
+*.zip binary
+*.gz binary
+*.tar binary
+*.7z binary
+*.rar binary
+*.jar binary
+*.war binary
+*.keystore binary
+*.jks binary
+*.db binary
+*.sqlite binary
+*.sqlite3 binary
+*.mp3 binary
+*.mp4 binary
+*.webm binary
+*.wasm binary
+*.exe binary
+*.dll binary
+*.so binary
+*.dylib binary
+*.a binary
+*.lib binary
+*.pdb binary
+*.obj binary
+*.class binary

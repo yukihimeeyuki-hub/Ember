@@ -1,0 +1,110 @@
+import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import 'package:sqflite/sqflite.dart';
+
+import 'core/config/api_config.dart';
+import 'core/network/api_client.dart';
+import 'core/router/app_router.dart';
+import 'core/theme/app_theme.dart';
+import 'core/theme/theme_controller.dart';
+import 'features/auth/data/auth_repository.dart';
+import 'features/auth/presentation/auth_controller.dart';
+import 'features/home/data/health_repository.dart';
+import 'features/practice/data/practice_repository.dart';
+import 'features/practice/data/subject_repository.dart';
+import 'features/practice/presentation/practice_controller.dart';
+import 'features/review/data/review_repository.dart';
+import 'features/review/presentation/review_controller.dart';
+
+class EmberApp extends StatefulWidget {
+  const EmberApp({super.key, required this.preferences, this.database});
+
+  final SharedPreferences preferences;
+
+  /// Web 端暂不初始化本地数据库，因此可为 null。
+  final Database? database;
+
+  @override
+  State<EmberApp> createState() => _EmberAppState();
+}
+
+class _EmberAppState extends State<EmberApp> {
+  late final AuthController _authController;
+
+  @override
+  void initState() {
+    super.initState();
+    _authController = AuthController(
+      AuthRepository(ApiClient(baseUrl: ApiConfig.baseUrl)),
+      widget.preferences,
+    );
+    AppRouter.isLoggedIn = () => _authController.isLoggedIn;
+  }
+
+  @override
+  void dispose() {
+    _authController.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return MultiProvider(
+      providers: [
+        if (widget.database != null)
+          Provider<Database>.value(value: widget.database!),
+        ChangeNotifierProvider<ThemeController>(
+          create: (_) => ThemeController(widget.preferences),
+        ),
+        ChangeNotifierProvider<AuthController>.value(value: _authController),
+        Provider<ApiClient>(
+          create: (_) => ApiClient(
+            baseUrl: ApiConfig.baseUrl,
+            tokenProvider: () => _authController.token,
+          ),
+          dispose: (_, client) => client.close(),
+        ),
+        Provider<PracticeRepository>(
+          create: (context) => PracticeRepository(context.read<ApiClient>()),
+        ),
+        Provider<SubjectRepository>(
+          create: (context) => SubjectRepository(context.read<ApiClient>()),
+        ),
+        Provider<ReviewRepository>(
+          create: (context) => ReviewRepository(context.read<ApiClient>()),
+        ),
+        ChangeNotifierProvider<PracticeController>(
+          create: (context) => PracticeController(
+            context.read<PracticeRepository>(),
+            context.read<SubjectRepository>(),
+          ),
+        ),
+        ChangeNotifierProvider<ReviewController>(
+          create: (context) => ReviewController(context.read<ReviewRepository>()),
+        ),
+        Provider<HealthRepository>(
+          create: (context) => ApiHealthRepository(context.read<ApiClient>()),
+        ),
+      ],
+      child: const _EmberView(),
+    );
+  }
+}
+
+class _EmberView extends StatelessWidget {
+  const _EmberView();
+
+  @override
+  Widget build(BuildContext context) {
+    final themeController = context.watch<ThemeController>();
+    return MaterialApp.router(
+      title: 'Ember · 智学刷题',
+      debugShowCheckedModeBanner: false,
+      theme: AppTheme.light(themeController.accent),
+      darkTheme: AppTheme.dark(themeController.accent),
+      themeMode: themeController.mode,
+      routerConfig: AppRouter.router,
+    );
+  }
+}

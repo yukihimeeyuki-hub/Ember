@@ -1,0 +1,177 @@
+# ==============================================================
+# Ember 单仓库忽略规则
+# 子项目中的 .gitignore 仍然生效，本文件负责仓库根级别的兜底规则
+# ==============================================================
+
+# ---------- 操作系统 ----------
+.DS_Store
+.AppleDouble
+.LSOverride
+Icon?
+Thumbs.db
+Thumbs.db:encryptable
+ehthumbs.db
+desktop.ini
+$RECYCLE.BIN/
+*.stackdump
+
+# ---------- 编辑器 / IDE ----------
+.idea/
+*.iml
+*.ipr
+*.iws
+.history/
+*.swp
+*.swo
+*~
+*.sublime-workspace
+*.suo
+*.userosscache
+*.sln.docstates
+
+# ---------- 日志 / 临时文件 ----------
+*.log
+logs/
+*.tmp
+*.temp
+*.bak
+*.orig
+*.rej
+*.pid
+*.seed
+
+# ---------- 环境变量 / 本地私密配置 ----------
+# 注意：ember_web 的 .env / .env.development 等只包含 VITE_ 公开配置，需要提交
+.env.local
+.env.*.local
+*.local
+!*.local.example
+*.pem
+*.p12
+*.pfx
+
+# ---------- Node / 前端 ----------
+node_modules/
+.pnpm-store/
+.yarn/cache/
+.yarn/install-state.gz
+dist/
+.eslintcache
+.stylelintcache
+*.tsbuildinfo
+vite.config.*.timestamp*
+coverage/
+.nyc_output/
+lcov.info
+.vitest/
+
+# 统一使用 pnpm，忽略其它包管理器生成的锁文件
+/ember_web/package-lock.json
+/ember_web/yarn.lock
+
+# ---------- Flutter / Dart ----------
+.dart_tool/
+.pub-cache/
+.pub/
+.flutter-plugins
+.flutter-plugins-dependencies
+build/
+**/doc/api/
+**/ios/Flutter/.last_build_id
+app.*.symbols
+app.*.map.json
+.widget_preview/
+
+# Flutter 各平台生成物
+**/flutter/ephemeral/
+**/Flutter/ephemeral/
+**/Flutter/Generated.xcconfig
+**/Flutter/flutter_export_environment.sh
+**/Flutter/App.framework
+**/Flutter/Flutter.framework
+**/Flutter/Flutter.podspec
+**/Flutter/flutter_assets/
+**/GeneratedPluginRegistrant.*
+**/Pods/
+**/.symlinks/
+**/DerivedData/
+**/xcuserdata/
+**/*.xcuserstate
+**/.generated/
+**/.swiftpm/
+**/dgph
+*.mode1v3
+*.mode2v3
+*.perspectivev3
+*.pbxuser
+!default.mode1v3
+!default.mode2v3
+!default.pbxuser
+!default.perspectivev3
+
+# Visual Studio 构建输出（Flutter Windows 平台）
+**/x64/
+**/x86/
+
+# Android
+**/local.properties
+**/.cxx/
+**/captures/
+**/gradle-wrapper.jar
+**/gradlew
+**/gradlew.bat
+**/key.properties
+*.jks
+*.keystore
+!**/*.keystore.example
+
+# ---------- Java / Spring Boot / Gradle ----------
+*.class
+*.hprof
+.gradle/
+kotlin-errors.log
+out/
+bin/
+.kotlin/
+!**/src/main/**/build/
+!**/src/test/**/build/
+
+# Gradle wrapper 需要提交
+!/ember_server/gradle/wrapper/gradle-wrapper.jar
+!/ember_server/gradlew
+!/ember_server/gradlew.bat
+
+# IntelliJ / Eclipse / NetBeans / STS
+.apt_generated
+.classpath
+.factorypath
+.project
+.settings/
+.springBeans
+.sts4-cache/
+/nbproject/private/
+/nbbuild/
+/nbdist/
+/.nb-gradle/
+
+# Spring Boot 生成
+HELP.md
+
+# 本地 SQLite 数据库（开发环境数据，不入库）
+# 如需提交数据库夹具，请在对应目录的 .gitignore 中用 ! 显式放行
+*.db
+*.db-journal
+*.db-shm
+*.db-wal
+*.sqlite
+*.sqlite3
+*.db3
+
+# ---------- 其它二进制产物 ----------
+*.apk
+*.aab
+*.ipa
+*.app
+*.dmg
+*.msi
+*.symbols
