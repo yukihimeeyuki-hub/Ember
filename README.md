@@ -53,14 +53,21 @@ lib/
 ├── core/
 │   ├── config/api_config.dart      # 接口地址（--dart-define=API_BASE_URL 可覆盖）
 │   ├── network/                    # ApiClient（统一处理 {code,message,data}）+ ApiException
-│   ├── storage/                    # AppDatabase（sqflite）、PreferenceKeys
+│   ├── storage/                    # AppDatabase（sqflite）、PreferenceKeys、OfflineCache
 │   ├── theme/                      # AppTheme、ThemeController（主题持久化）
 │   └── router/app_router.dart      # go_router 路由表
 ├── features/
-│   ├── home/{data,domain,presentation}      # 首页：健康检查
+│   ├── home/{data,domain,presentation}      # 首页：学习概览与快捷入口
+│   ├── practice/{data,domain,presentation}  # 随机练习、按题计时、键盘快捷键、答题历史
+│   ├── review/{data,domain,presentation}    # SRS 复习（到期/错题/冲刺）
+│   ├── recitation/{data,domain,presentation}# 外语背诵（翻转卡片、拼写、双向翻译）
+│   ├── report/{data,domain,presentation}    # 学习报告（趋势、正确率、薄弱题、离线缓存）
 │   └── settings/presentation/               # 设置：主题切换
 └── shared/widgets/                 # 通用组件
 ```
+
+已接入：登录注册、随机练习（按题计时、桌面 ←/→ 切题与 Enter 提交）、今日复习（模式切换）、
+外语背诵、学习报告（离线缓存）、答题历史。
 
 新增业务模块时按 `features/<模块>/{data,domain,presentation}` 组织，网络请求统一走 `ApiClient`，
 新页面在 `AppRouter` 中注册。

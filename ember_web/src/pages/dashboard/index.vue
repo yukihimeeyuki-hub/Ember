@@ -3,7 +3,30 @@ import type { HealthResponseData } from "@@/apis/system"
 import { getHealthApi } from "@@/apis/system"
 import { useUserStore } from "@/pinia/stores/user"
 
+const router = useRouter()
+
 const userStore = useUserStore()
+
+const quickLinks = computed(() => {
+  const entries = [
+    { label: "题库管理", path: "/question/list", permission: "question:view" },
+    { label: "科目管理", path: "/subject/list", permission: "subject:manage" },
+    { label: "分类管理", path: "/category/list", permission: "category:manage" },
+    { label: "数据统计", path: "/analytics/overview", permission: "analytics:view" },
+    { label: "操作日志", path: "/audit/logs", permission: "log:view" },
+    { label: "系统管理", path: "/system/settings", permission: "system:manage" }
+  ]
+  const superAdmin = userStore.roles.includes("super_admin")
+  return entries.filter(entry => superAdmin || userStore.permissions.includes(entry.permission))
+})
+
+const stageProgress = [
+  { title: "第一阶段 · 基础框架", description: "科目/分类、RBAC 权限、操作审计", type: "success" as const },
+  { title: "第二阶段 · 题库核心", description: "题目 CRUD、批量导入、判题与组卷", type: "success" as const },
+  { title: "第三阶段 · 外语模块", description: "词汇背诵、翻译评分、SRS 复习", type: "success" as const },
+  { title: "第四阶段 · 客户端", description: "学习报告、键盘快捷键、离线缓存", type: "success" as const },
+  { title: "第五阶段 · 打磨上线", description: "性能优化、联调测试、灰度发布方案", type: "success" as const }
+]
 
 const loading = ref(false)
 
@@ -77,16 +100,40 @@ onMounted(loadHealth)
         </el-card>
       </el-col>
       <el-col :xs="24" :sm="24" :lg="8">
-        <el-card shadow="never" header="第一阶段进展">
+        <el-card shadow="never" header="阶段进展">
           <el-timeline>
-            <el-timeline-item timestamp="已完成" type="success">三端项目骨架与依赖初始化</el-timeline-item>
-            <el-timeline-item timestamp="已完成" type="success">统一响应结构、全局异常处理、JWT 登录</el-timeline-item>
-            <el-timeline-item timestamp="进行中" type="primary">科目管理 CRUD、RBAC 菜单权限</el-timeline-item>
-            <el-timeline-item timestamp="待开始">题目管理、批量导入、判题引擎</el-timeline-item>
+            <el-timeline-item
+              v-for="stage in stageProgress"
+              :key="stage.title"
+              timestamp="已完成"
+              :type="stage.type"
+            >
+              <div class="stage-title">
+                {{ stage.title }}
+              </div>
+              <div class="stage-desc">
+                {{ stage.description }}
+              </div>
+            </el-timeline-item>
           </el-timeline>
         </el-card>
       </el-col>
     </el-row>
+
+    <el-card shadow="never" header="快捷入口" class="mt-4">
+      <div class="quick-links">
+        <el-button
+          v-for="link in quickLinks"
+          :key="link.path"
+          type="primary"
+          plain
+          @click="router.push(link.path)"
+        >
+          {{ link.label }}
+        </el-button>
+        <span v-if="quickLinks.length === 0" class="text-xs text-secondary">当前账号暂无可访问的管理页面</span>
+      </div>
+    </el-card>
   </div>
 </template>
 
@@ -114,6 +161,20 @@ onMounted(loadHealth)
   .perm-list {
     max-height: 180px;
     overflow: auto;
+  }
+  .stage-title {
+    font-size: 13px;
+    font-weight: 600;
+  }
+  .stage-desc {
+    margin-top: 2px;
+    color: var(--el-text-color-secondary);
+    font-size: 12px;
+  }
+  .quick-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
   }
   .mt-3 {
     margin-top: 12px;

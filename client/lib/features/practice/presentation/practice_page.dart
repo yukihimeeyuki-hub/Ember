@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_widget_from_html_core/flutter_widget_from_html_core.dart';
 import 'package:provider/provider.dart';
 
@@ -226,22 +227,52 @@ class _DesktopWorkbench extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final tokens = context.tokens;
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        SizedBox(
-          width: 300,
-          child: Container(
-            color: tokens.surfaceElevated,
-            child: _PaperPanel(controller: controller, paper: paper),
+    return Focus(
+      autofocus: true,
+      onKeyEvent: (_, event) => _handleKey(event),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          SizedBox(
+            width: 300,
+            child: Container(
+              color: tokens.surfaceElevated,
+              child: _PaperPanel(controller: controller, paper: paper),
+            ),
           ),
-        ),
-        VerticalDivider(width: 1, color: tokens.outlineSoft),
-        Expanded(
-          child: _QuestionPanel(controller: controller, paper: paper),
-        ),
-      ],
+          VerticalDivider(width: 1, color: tokens.outlineSoft),
+          Expanded(
+            child: _QuestionPanel(controller: controller, paper: paper),
+          ),
+        ],
+      ),
     );
+  }
+
+  KeyEventResult _handleKey(KeyEvent event) {
+    if (event is! KeyDownEvent) return KeyEventResult.ignored;
+    final focused = FocusManager.instance.primaryFocus;
+    final editing = focused?.context?.findAncestorStateOfType<EditableTextState>() != null;
+    if (editing) return KeyEventResult.ignored;
+    if (event.logicalKey == LogicalKeyboardKey.arrowLeft) {
+      controller.previous();
+      return KeyEventResult.handled;
+    }
+    if (event.logicalKey == LogicalKeyboardKey.arrowRight) {
+      controller.next();
+      return KeyEventResult.handled;
+    }
+    if (event.logicalKey == LogicalKeyboardKey.enter ||
+        event.logicalKey == LogicalKeyboardKey.numpadEnter) {
+      final question = controller.currentQuestion;
+      final choice = question != null &&
+          (question.isSingleChoice || question.isMultiChoice);
+      if (choice && !controller.submitted && !controller.busy) {
+        controller.submit();
+        return KeyEventResult.handled;
+      }
+    }
+    return KeyEventResult.ignored;
   }
 }
 
@@ -581,7 +612,10 @@ class _QuestionPanel extends StatelessWidget {
               ),
               if (result != null) ...[
                 SizedBox(height: tokens.spaceMd),
-                _ResultPanel(result: result),
+                _ResultPanel(
+                  result: result,
+                  durationMs: controller.durationOf(question.questionId).inMilliseconds,
+                ),
               ],
               if (!compact) ...[
                 SizedBox(height: tokens.spaceLg),
@@ -600,6 +634,13 @@ class _QuestionPanel extends StatelessWidget {
                         label: const Text('下一题'),
                       ),
                   ],
+                ),
+                const SizedBox(height: 10),
+                Text(
+                  '快捷键：← / → 切换题目，Enter 提交（选择题）',
+                  style: theme.textTheme.bodySmall?.copyWith(
+                    color: theme.colorScheme.onSurfaceVariant,
+                  ),
                 ),
               ],
             ],
@@ -721,9 +762,10 @@ class _ResultBadge extends StatelessWidget {
 }
 
 class _ResultPanel extends StatelessWidget {
-  const _ResultPanel({required this.result});
+  const _ResultPanel({required this.result, this.durationMs = 0});
 
   final GradeResult result;
+  final int durationMs;
 
   @override
   Widget build(BuildContext context) {
@@ -764,6 +806,13 @@ class _ResultPanel extends StatelessWidget {
                 const SizedBox(width: 8),
                 Text(
                   sourceLabel,
+                  style: theme.textTheme.bodySmall?.copyWith(color: color),
+                ),
+              ],
+              if (durationMs > 0) ...[
+                const SizedBox(width: 8),
+                Text(
+                  '用时 ${(durationMs / 1000).toStringAsFixed(1)} 秒',
                   style: theme.textTheme.bodySmall?.copyWith(color: color),
                 ),
               ],

@@ -16,6 +16,7 @@ import jakarta.persistence.Table;
 @Entity
 @Table(name = "answer_record", indexes = {
         @Index(name = "idx_answer_record_user", columnList = "user_id, created_at"),
+        @Index(name = "idx_answer_record_user_correct", columnList = "user_id, correct"),
         @Index(name = "idx_answer_record_question", columnList = "question_id")
 })
 public class AnswerRecord extends BaseEntity {

@@ -22,7 +22,8 @@ import java.time.Instant;
 @Table(name = "review_schedule", uniqueConstraints = {
         @UniqueConstraint(name = "uk_review_schedule_user_question", columnNames = {"user_id", "question_id"})
 }, indexes = {
-        @Index(name = "idx_review_schedule_due", columnList = "user_id, next_review_at")
+        @Index(name = "idx_review_schedule_due", columnList = "user_id, next_review_at"),
+        @Index(name = "idx_review_schedule_user_state", columnList = "user_id, state")
 })
 public class ReviewSchedule extends BaseEntity {
 

@@ -115,9 +115,7 @@ public class ReviewService {
     @Transactional(readOnly = true)
     public ReviewStatsResponse stats(Long userId) {
         Instant now = Instant.now();
-        long total = scheduleRepository.findAll().stream()
-                .filter(schedule -> schedule.getUserId().equals(userId))
-                .count();
+        long total = scheduleRepository.countByUserId(userId);
         return new ReviewStatsResponse(
                 total,
                 scheduleRepository.countByUserIdAndNextReviewAtLessThanEqual(userId, now),

@@ -106,6 +106,7 @@ class AnswerHistoryItem {
     required this.score,
     required this.judgedBy,
     required this.createdAt,
+    this.durationMs,
   });
 
   final int id;
@@ -114,6 +115,7 @@ class AnswerHistoryItem {
   final double score;
   final String judgedBy;
   final String createdAt;
+  final int? durationMs;
 
   factory AnswerHistoryItem.fromJson(Map<String, dynamic> json) {
     return AnswerHistoryItem(
@@ -123,6 +125,7 @@ class AnswerHistoryItem {
       score: (json['score'] as num?)?.toDouble() ?? 0,
       judgedBy: json['judgedBy'] as String? ?? '',
       createdAt: json['createdAt'] as String? ?? '',
+      durationMs: (json['durationMs'] as num?)?.toInt(),
     );
   }
 }
@@ -139,4 +142,6 @@ class PracticeSubject {
       name: json['name'] as String? ?? '',
     );
   }
+
+  Map<String, dynamic> toJson() => {'id': id, 'name': name};
 }

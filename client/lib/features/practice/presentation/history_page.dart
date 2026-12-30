@@ -162,6 +162,15 @@ class _HistoryTile extends StatelessWidget {
                         fontWeight: FontWeight.w600,
                       ),
                     ),
+                    if (item.durationMs != null && item.durationMs! > 0) ...[
+                      const SizedBox(width: 10),
+                      Text(
+                        '用时 ${(item.durationMs! / 1000).toStringAsFixed(1)} 秒',
+                        style: theme.textTheme.bodySmall?.copyWith(
+                          color: scheme.onSurfaceVariant,
+                        ),
+                      ),
+                    ],
                   ],
                 ),
               ],

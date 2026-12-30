@@ -20,8 +20,9 @@ class PracticeController extends ChangeNotifier {
   final Map<int, Set<String>> _selections = {};
   final Map<int, String> _textAnswers = {};
   final Map<int, GradeResult> _results = {};
+  final Map<int, Duration> _durations = {};
   bool _submitted = false;
-  DateTime? _startedAt;
+  DateTime? _questionStartedAt;
   int _currentIndex = 0;
 
   List<PracticeSubject> get subjects => _subjects;
@@ -54,7 +55,11 @@ class PracticeController extends ChangeNotifier {
   void goTo(int index) {
     final length = _paper?.questions.length ?? 0;
     if (length == 0) return;
+    if (!_submitted) {
+      _captureCurrentDuration();
+    }
     _currentIndex = index.clamp(0, length - 1);
+    _questionStartedAt = DateTime.now();
     notifyListeners();
   }
 
@@ -70,6 +75,8 @@ class PracticeController extends ChangeNotifier {
     _selections.clear();
     _textAnswers.clear();
     _results.clear();
+    _durations.clear();
+    _questionStartedAt = null;
     _errorMessage = null;
     notifyListeners();
   }
@@ -79,6 +86,21 @@ class PracticeController extends ChangeNotifier {
   Set<String> selectionOf(int questionId) => _selections[questionId] ?? <String>{};
 
   String textAnswerOf(int questionId) => _textAnswers[questionId] ?? '';
+
+  Duration durationOf(int questionId) => _durations[questionId] ?? Duration.zero;
+
+  void _captureCurrentDuration() {
+    final question = currentQuestion;
+    final started = _questionStartedAt;
+    if (question == null || started == null) return;
+    final elapsed = DateTime.now().difference(started);
+    _durations.update(
+      question.questionId,
+      (value) => value + elapsed,
+      ifAbsent: () => elapsed,
+    );
+    _questionStartedAt = DateTime.now();
+  }
 
   Future<void> loadSubjects() async {
     _busy = true;
@@ -120,9 +142,10 @@ class PracticeController extends ChangeNotifier {
       _selections.clear();
       _textAnswers.clear();
       _results.clear();
+      _durations.clear();
       _submitted = false;
       _currentIndex = 0;
-      _startedAt = DateTime.now();
+      _questionStartedAt = DateTime.now();
     } on ApiException catch (error) {
       _errorMessage = error.message;
       _paper = null;
@@ -155,21 +178,23 @@ class PracticeController extends ChangeNotifier {
     _errorMessage = null;
     notifyListeners();
     try {
-      final started = _startedAt ?? DateTime.now();
+      if (!_submitted) {
+        _captureCurrentDuration();
+      }
       for (final question in paper.questions) {
         final answers = question.isSingleChoice || question.isMultiChoice
             ? (_selections[question.questionId] ?? <String>{}).toList()
             : (textAnswerOf(question.questionId).split('\n').where((line) => line.trim().isNotEmpty))
                 .map((line) => line.trim())
                 .toList();
-        final duration = DateTime.now().difference(started).inMilliseconds;
         _results[question.questionId] = await _practiceRepository.submitAnswer(
           questionId: question.questionId,
           answers: answers,
-          durationMs: duration,
+          durationMs: durationOf(question.questionId).inMilliseconds,
         );
       }
       _submitted = true;
+      _questionStartedAt = null;
     } on ApiException catch (error) {
       _errorMessage = error.message;
     } finally {

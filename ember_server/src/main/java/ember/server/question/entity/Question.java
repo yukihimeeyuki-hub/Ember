@@ -22,7 +22,8 @@ import java.util.List;
 @Entity
 @Table(name = "question", indexes = {
         @Index(name = "idx_question_subject_status", columnList = "subject_id, status"),
-        @Index(name = "idx_question_category", columnList = "category_id")
+        @Index(name = "idx_question_category", columnList = "category_id"),
+        @Index(name = "idx_question_type", columnList = "type")
 })
 public class Question extends BaseEntity {
 

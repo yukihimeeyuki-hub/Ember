@@ -6,6 +6,7 @@ import 'package:sqflite/sqflite.dart';
 import 'core/config/api_config.dart';
 import 'core/network/api_client.dart';
 import 'core/router/app_router.dart';
+import 'core/storage/offline_cache.dart';
 import 'core/theme/app_theme.dart';
 import 'core/theme/theme_controller.dart';
 import 'features/auth/data/auth_repository.dart';
@@ -16,6 +17,8 @@ import 'features/practice/data/subject_repository.dart';
 import 'features/practice/presentation/practice_controller.dart';
 import 'features/recitation/data/recitation_repository.dart';
 import 'features/recitation/presentation/recitation_controller.dart';
+import 'features/report/data/report_repository.dart';
+import 'features/report/presentation/report_controller.dart';
 import 'features/review/data/review_repository.dart';
 import 'features/review/presentation/review_controller.dart';
 
@@ -67,17 +70,29 @@ class _EmberAppState extends State<EmberApp> {
           ),
           dispose: (_, client) => client.close(),
         ),
+        Provider<OfflineCache>(
+          create: (_) => OfflineCache(widget.preferences),
+        ),
         Provider<PracticeRepository>(
           create: (context) => PracticeRepository(context.read<ApiClient>()),
         ),
         Provider<SubjectRepository>(
-          create: (context) => SubjectRepository(context.read<ApiClient>()),
+          create: (context) => SubjectRepository(
+            context.read<ApiClient>(),
+            cache: context.read<OfflineCache>(),
+          ),
         ),
         Provider<ReviewRepository>(
           create: (context) => ReviewRepository(context.read<ApiClient>()),
         ),
         Provider<RecitationRepository>(
           create: (context) => RecitationRepository(context.read<ApiClient>()),
+        ),
+        Provider<ReportRepository>(
+          create: (context) => ReportRepository(
+            context.read<ApiClient>(),
+            cache: context.read<OfflineCache>(),
+          ),
         ),
         ChangeNotifierProvider<PracticeController>(
           create: (context) => PracticeController(
@@ -93,6 +108,9 @@ class _EmberAppState extends State<EmberApp> {
             context.read<RecitationRepository>(),
             context.read<SubjectRepository>(),
           ),
+        ),
+        ChangeNotifierProvider<ReportController>(
+          create: (context) => ReportController(context.read<ReportRepository>()),
         ),
         Provider<HealthRepository>(
           create: (context) => ApiHealthRepository(context.read<ApiClient>()),
