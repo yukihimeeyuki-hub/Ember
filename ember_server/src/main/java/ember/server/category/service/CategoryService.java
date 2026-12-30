@@ -6,6 +6,7 @@ import ember.server.category.web.CategoryRequest;
 import ember.server.category.web.CategoryResponse;
 import ember.server.common.exception.BusinessException;
 import ember.server.common.exception.ResourceNotFoundException;
+import ember.server.security.AdminPrincipal;
 import ember.server.subject.entity.Subject;
 import ember.server.subject.repository.SubjectRepository;
 import org.springframework.http.HttpStatus;
@@ -30,7 +31,8 @@ public class CategoryService {
     }
 
     @Transactional(readOnly = true)
-    public List<CategoryResponse> tree(Long subjectId) {
+    public List<CategoryResponse> tree(Long subjectId, AdminPrincipal principal) {
+        principal.requireSubjectAccess(subjectId);
         requireSubject(subjectId);
         List<Category> categories = categoryRepository.findBySubject_IdOrderBySortOrderAscIdAsc(subjectId);
         Map<Long, List<Category>> childrenByParent = new HashMap<>();
@@ -42,7 +44,8 @@ public class CategoryService {
     }
 
     @Transactional
-    public CategoryResponse create(CategoryRequest request) {
+    public CategoryResponse create(CategoryRequest request, AdminPrincipal principal) {
+        principal.requireSubjectAccess(request.subjectId());
         Subject subject = requireSubject(request.subjectId());
         Category parent = requireParent(request.parentId(), subject.getId());
         Category category = new Category();
@@ -51,9 +54,11 @@ public class CategoryService {
     }
 
     @Transactional
-    public CategoryResponse update(Long id, CategoryRequest request) {
+    public CategoryResponse update(Long id, CategoryRequest request, AdminPrincipal principal) {
         Category category = categoryRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("分类不存在：" + id));
+        principal.requireSubjectAccess(category.getSubject().getId());
+        principal.requireSubjectAccess(request.subjectId());
         Subject subject = requireSubject(request.subjectId());
         if (!category.getSubject().getId().equals(subject.getId())
                 && categoryRepository.existsByParent_Id(id)) {
@@ -76,9 +81,10 @@ public class CategoryService {
     }
 
     @Transactional
-    public void delete(Long id) {
+    public void delete(Long id, AdminPrincipal principal) {
         Category category = categoryRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("分类不存在：" + id));
+        principal.requireSubjectAccess(category.getSubject().getId());
         if (categoryRepository.existsByParent_Id(id)) {
             throw new BusinessException(409, HttpStatus.CONFLICT, "该分类下仍有子分类，请先删除或移动子分类");
         }

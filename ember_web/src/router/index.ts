@@ -62,7 +62,15 @@ export const constantRoutes: RouteRecordRaw[] = [
         }
       }
     ]
-  },
+  }
+]
+
+/**
+ * @name 动态路由
+ * @description 用来放置有权限 (roles / permissions 属性) 的路由
+ * @description 必须带有唯一的 Name 属性
+ */
+export const dynamicRoutes: RouteRecordRaw[] = [
   {
     path: "/subject",
     component: Layouts,
@@ -71,7 +79,8 @@ export const constantRoutes: RouteRecordRaw[] = [
     meta: {
       title: "科目管理",
       elIcon: "Notebook",
-      alwaysShow: true
+      alwaysShow: true,
+      permissions: ["subject:manage"]
     },
     children: [
       {
@@ -80,7 +89,8 @@ export const constantRoutes: RouteRecordRaw[] = [
         name: "SubjectList",
         meta: {
           title: "科目列表",
-          keepAlive: true
+          keepAlive: true,
+          permissions: ["subject:manage"]
         }
       }
     ]
@@ -93,7 +103,8 @@ export const constantRoutes: RouteRecordRaw[] = [
     meta: {
       title: "数据统计",
       elIcon: "DataAnalysis",
-      alwaysShow: true
+      alwaysShow: true,
+      permissions: ["analytics:view"]
     },
     children: [
       {
@@ -101,19 +112,12 @@ export const constantRoutes: RouteRecordRaw[] = [
         component: () => import("@/pages/analytics/index.vue"),
         name: "AnalyticsOverview",
         meta: {
-          title: "学习数据"
+          title: "学习数据",
+          permissions: ["analytics:view"]
         }
       }
     ]
-  }
-]
-
-/**
- * @name 动态路由
- * @description 用来放置有权限 (roles / permissions 属性) 的路由
- * @description 必须带有唯一的 Name 属性
- */
-export const dynamicRoutes: RouteRecordRaw[] = [
+  },
   {
     path: "/question",
     component: Layouts,
@@ -202,8 +206,7 @@ export const dynamicRoutes: RouteRecordRaw[] = [
       title: "系统管理",
       elIcon: "Setting",
       alwaysShow: true,
-      // 仅超级管理员可见
-      roles: ["super_admin"]
+      permissions: ["user:view", "role:manage", "system:manage"]
     },
     children: [
       {
@@ -211,8 +214,8 @@ export const dynamicRoutes: RouteRecordRaw[] = [
         component: () => import("@/pages/system/index.vue"),
         name: "SystemSettings",
         meta: {
-          title: "角色与复习参数",
-          permissions: ["system:manage"]
+          title: "账号与权限",
+          permissions: ["user:view", "role:manage", "system:manage"]
         }
       }
     ]

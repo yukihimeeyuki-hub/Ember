@@ -76,7 +76,8 @@ pnpm run build      # 类型检查 + 生产构建，产物在 dist/
 
 - 模板来源与二次改造记录见 [docs/10-前端模板说明.md](./docs/10-前端模板说明.md)（MIT 协议，`ember_web/LICENSE` 保留）
 - 默认账号：`admin` / `Admin@123`（服务端首次启动时创建，可通过环境变量覆盖）
-- 已接入：登录鉴权、工作台、科目管理 CRUD；题库/统计/系统管理为规划页面
+- 已接入：登录鉴权、工作台、科目/分类/题库/统计/日志/系统管理；系统管理包含管理员账号、科目授权、角色与权限点管理
+- 登录连续失败默认锁定 15 分钟（`LOGIN_MAX_FAILURES` / `LOGIN_LOCK_DURATION` 可配置），管理员可在系统管理页解锁或强制下线
 
 ## 服务端（ember_server）
 
@@ -84,8 +85,8 @@ pnpm run build      # 类型检查 + 生产构建，产物在 dist/
 
 | 环境        | 数据库                                                      | 配置文件                        |
 | ----------- | ----------------------------------------------------------- | ------------------------------- |
-| dev（默认） | SQLite，文件 `ember_server/data/ember.db`（已 gitignore） | `application-dev.properties`  |
-| prod        | PostgreSQL                                                  | `application-prod.properties` |
+| dev（默认） | SQLite，文件 `ember_server/data/ember.db`（已 gitignore） | `application-dev.yml`  |
+| prod        | PostgreSQL                                                  | `application-prod.yml` |
 
 ```powershell
 cd ember_server
@@ -111,7 +112,7 @@ $env:DB_PASSWORD="your-password"
 - `org.xerial:sqlite-jdbc` + `org.hibernate.orm:hibernate-community-dialects`：dev/test 使用 SQLite
 - `org.postgresql:postgresql`：prod 使用 PostgreSQL
 
-测试使用 SQLite 共享内存库（`src/test/resources/application.properties`），无需外部数据库。
+测试使用 H2 内存库（`src/test/resources/application-test.yml`），无需外部数据库。
 
 ### 代码结构
 

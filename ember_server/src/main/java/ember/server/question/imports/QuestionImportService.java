@@ -48,14 +48,14 @@ public class QuestionImportService {
     }
 
     @Transactional(readOnly = true)
-    public ImportResult preview(MultipartFile file) {
-        List<EvaluatedRow> evaluated = evaluate(file);
+    public ImportResult preview(MultipartFile file, AdminPrincipal principal) {
+        List<EvaluatedRow> evaluated = evaluate(file, principal);
         return buildResult(false, 0, evaluated);
     }
 
     @Transactional
     public ImportResult commit(MultipartFile file, AdminPrincipal principal) {
-        List<EvaluatedRow> evaluated = evaluate(file);
+        List<EvaluatedRow> evaluated = evaluate(file, principal);
         long invalid = evaluated.stream().filter(row -> !row.result().valid()).count();
         if (invalid > 0) {
             return buildResult(false, 0, evaluated);
@@ -71,11 +71,11 @@ public class QuestionImportService {
         return new ImportResult(committed, imported, invalid, rows.stream().map(EvaluatedRow::result).toList());
     }
 
-    private List<EvaluatedRow> evaluate(MultipartFile file) {
+    private List<EvaluatedRow> evaluate(MultipartFile file, AdminPrincipal principal) {
         List<ParsedRow> parsedRows = parser.parse(file);
         List<EvaluatedRow> evaluated = new ArrayList<>(parsedRows.size());
         for (ParsedRow row : parsedRows) {
-            evaluated.add(evaluateRow(row));
+            evaluated.add(evaluateRow(row, principal));
         }
         if (evaluated.isEmpty()) {
             throw new BusinessException("导入文件中没有数据行");
@@ -83,7 +83,7 @@ public class QuestionImportService {
         return evaluated;
     }
 
-    private EvaluatedRow evaluateRow(ParsedRow row) {
+    private EvaluatedRow evaluateRow(ParsedRow row, AdminPrincipal principal) {
         List<String> errors = new ArrayList<>();
         Subject subject = null;
         String subjectName = trim(row.subject());
@@ -95,6 +95,8 @@ public class QuestionImportService {
                 errors.add("科目不存在：" + subjectName);
             } else if (!"ENABLED".equals(subject.getStatus())) {
                 errors.add("科目已停用：" + subjectName);
+            } else if (!principal.canAccessSubject(subject.getId())) {
+                errors.add("无权访问该科目：" + subjectName);
             }
         }
 

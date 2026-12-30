@@ -10,6 +10,7 @@ public record AdminUserRequest(
         @NotBlank @Size(max = 64) String username,
         @NotBlank @Size(min = 12, max = 72) String password,
         @Size(max = 64) String nickname,
-        @NotEmpty Set<Long> roleIds
+        @NotEmpty Set<Long> roleIds,
+        Set<Long> subjectIds
 ) {
 }

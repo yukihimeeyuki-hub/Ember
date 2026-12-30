@@ -26,7 +26,7 @@ public class PracticeController {
             @PathVariable Long id,
             @Valid @RequestBody GradeRequest request) {
         principal.requirePermission("question:view");
-        return ApiResponse.ok(gradingService.gradeById(id, request.answers()));
+        return ApiResponse.ok(gradingService.gradeById(id, request.answers(), principal));
     }
 
     @PostMapping("/api/papers/generate")
@@ -34,6 +34,6 @@ public class PracticeController {
             @RequestAttribute(AdminPrincipal.ATTRIBUTE) AdminPrincipal principal,
             @Valid @RequestBody PaperRequest request) {
         principal.requirePermission("question:view");
-        return ApiResponse.ok(paperService.generate(request));
+        return ApiResponse.ok(paperService.generate(request, principal));
     }
 }

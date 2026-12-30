@@ -20,6 +20,7 @@ import java.util.Optional;
 public class JwtService {
 
     public static final String TYPE_CLAIM = "typ";
+    public static final String VERSION_CLAIM = "ver";
     public static final String TYPE_ADMIN = "admin";
     public static final String TYPE_STUDENT = "student";
 
@@ -37,26 +38,52 @@ public class JwtService {
     }
 
     public String issue(String subject, String type) {
+        return build(subject, type, null);
+    }
+
+    /** 签发管理端 token，并写入账号 tokenVersion 用于强制下线校验。 */
+    public String issueAdmin(String subject, long tokenVersion) {
+        return build(subject, TYPE_ADMIN, tokenVersion);
+    }
+
+    private String build(String subject, String type, Long tokenVersion) {
         Instant now = Instant.now();
-        return Jwts.builder()
+        var builder = Jwts.builder()
                 .subject(subject)
                 .claim(TYPE_CLAIM, type)
                 .issuedAt(Date.from(now))
-                .expiration(Date.from(now.plus(ttl)))
-                .signWith(key, Jwts.SIG.HS256)
-                .compact();
+                .expiration(Date.from(now.plus(ttl)));
+        if (tokenVersion != null) {
+            builder.claim(VERSION_CLAIM, tokenVersion);
+        }
+        return builder.signWith(key, Jwts.SIG.HS256).compact();
     }
 
-    /** 仅接受管理端 token。 */
+    /** 仅接受管理端 token（不校验版本号，保留给兼容场景与单元测试）。 */
     public Optional<String> resolveSubject(String token) {
-        return resolve(token, TYPE_ADMIN);
+        return parse(token, TYPE_ADMIN).map(Claims::getSubject);
+    }
+
+    /** 解析管理端 token 并返回账号与版本号；缺少版本号视为无效。 */
+    public Optional<AdminToken> resolveAdminToken(String token) {
+        Optional<Claims> parsed = parse(token, TYPE_ADMIN);
+        if (parsed.isEmpty()) {
+            return Optional.empty();
+        }
+        Claims claims = parsed.get();
+        Number version = claims.get(VERSION_CLAIM, Number.class);
+        String subject = claims.getSubject();
+        if (subject == null || version == null) {
+            return Optional.empty();
+        }
+        return Optional.of(new AdminToken(subject, version.longValue()));
     }
 
     public Optional<String> resolveTypedSubject(String token, String type) {
-        return resolve(token, type);
+        return parse(token, type).map(Claims::getSubject);
     }
 
-    private Optional<String> resolve(String token, String expectedType) {
+    private Optional<Claims> parse(String token, String expectedType) {
         try {
             Claims claims = Jwts.parser()
                     .verifyWith(key)
@@ -66,9 +93,12 @@ public class JwtService {
             if (!expectedType.equals(claims.get(TYPE_CLAIM, String.class))) {
                 return Optional.empty();
             }
-            return Optional.ofNullable(claims.getSubject());
+            return Optional.of(claims);
         } catch (JwtException | IllegalArgumentException ex) {
             return Optional.empty();
         }
+    }
+
+    public record AdminToken(String subject, long tokenVersion) {
     }
 }

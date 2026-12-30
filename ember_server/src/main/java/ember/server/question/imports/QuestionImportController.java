@@ -54,7 +54,7 @@ public class QuestionImportController {
             @RequestAttribute(AdminPrincipal.ATTRIBUTE) AdminPrincipal principal,
             @RequestParam("file") MultipartFile file) {
         principal.requirePermission(PERMISSION);
-        return ApiResponse.ok(importService.preview(file));
+        return ApiResponse.ok(importService.preview(file, principal));
     }
 
     @PostMapping

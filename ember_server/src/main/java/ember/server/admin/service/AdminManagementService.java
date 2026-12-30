@@ -4,16 +4,15 @@ import ember.server.admin.entity.AdminUser;
 import ember.server.admin.entity.Permission;
 import ember.server.admin.entity.Role;
 import ember.server.admin.repository.AdminUserRepository;
-import ember.server.admin.repository.PermissionRepository;
 import ember.server.admin.repository.RoleRepository;
 import ember.server.admin.web.AdminUserRequest;
 import ember.server.admin.web.AdminUserResponse;
-import ember.server.admin.web.RolePermissionsRequest;
-import ember.server.admin.web.RoleResponse;
 import ember.server.common.api.PageResult;
 import ember.server.common.exception.BusinessException;
 import ember.server.common.exception.ResourceNotFoundException;
 import ember.server.security.AdminPrincipal;
+import ember.server.subject.entity.Subject;
+import ember.server.subject.repository.SubjectRepository;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
@@ -29,14 +28,14 @@ public class AdminManagementService {
 
     private final AdminUserRepository userRepository;
     private final RoleRepository roleRepository;
-    private final PermissionRepository permissionRepository;
+    private final SubjectRepository subjectRepository;
     private final PasswordEncoder passwordEncoder;
 
     public AdminManagementService(AdminUserRepository userRepository, RoleRepository roleRepository,
-                                  PermissionRepository permissionRepository, PasswordEncoder passwordEncoder) {
+                                  SubjectRepository subjectRepository, PasswordEncoder passwordEncoder) {
         this.userRepository = userRepository;
         this.roleRepository = roleRepository;
-        this.permissionRepository = permissionRepository;
+        this.subjectRepository = subjectRepository;
         this.passwordEncoder = passwordEncoder;
     }
 
@@ -67,32 +66,38 @@ public class AdminManagementService {
         user.setPasswordHash(passwordEncoder.encode(request.password()));
         Set<Role> roles = resolveRoles(request.roleIds());
         requireSuperAdminAssignment(roles, actor);
+        requireAssignableRoles(roles, actor);
         user.setRoles(roles);
+        user.setSubjects(resolveSubjects(request.subjectIds(), actor));
         return AdminUserResponse.from(userRepository.save(user));
     }
 
     @Transactional
     public AdminUserResponse updateStatus(Long id, String status, AdminPrincipal actor) {
         AdminUser user = findUser(id);
+        requireManageableUser(user, actor);
         if ("DISABLED".equals(status) && user.getId().equals(actor.id())) {
             throw new BusinessException("不能停用当前登录账号");
         }
-        if ("DISABLED".equals(status) && hasSuperAdmin(user) && !actor.roles().contains("super_admin")) {
+        if ("DISABLED".equals(status) && hasSuperAdmin(user) && !actor.isSuperAdmin()) {
             throw new BusinessException("只有超级管理员可以停用超级管理员账号");
         }
         if ("DISABLED".equals(status) && hasSuperAdmin(user) && isLastEnabledSuperAdmin(user)) {
             throw new BusinessException(409, HttpStatus.CONFLICT, "不能停用最后一个启用状态的超级管理员");
         }
         user.setStatus(status);
+        revokeTokens(user);
         return AdminUserResponse.from(userRepository.save(user));
     }
 
     @Transactional
     public AdminUserResponse updateUserRoles(Long id, Set<Long> roleIds, AdminPrincipal actor) {
         AdminUser user = findUser(id);
+        requireManageableUser(user, actor);
         Set<Role> roles = resolveRoles(roleIds);
         requireSuperAdminAssignment(roles, actor);
-        if (hasSuperAdmin(user) && !actor.roles().contains("super_admin")) {
+        requireAssignableRoles(roles, actor);
+        if (hasSuperAdmin(user) && !actor.isSuperAdmin()) {
             throw new BusinessException("只有超级管理员可以修改超级管理员账号角色");
         }
         if (user.getId().equals(actor.id()) && roles.stream().noneMatch(role -> "super_admin".equals(role.getCode()))) {
@@ -104,46 +109,57 @@ public class AdminManagementService {
             throw new BusinessException(409, HttpStatus.CONFLICT, "不能移除最后一个启用状态管理员的超级管理员角色");
         }
         user.setRoles(roles);
+        revokeTokens(user);
+        return AdminUserResponse.from(userRepository.save(user));
+    }
+
+    @Transactional
+    public AdminUserResponse updateUserSubjects(Long id, Set<Long> subjectIds, AdminPrincipal actor) {
+        AdminUser user = findUser(id);
+        requireManageableUser(user, actor);
+        if (hasSuperAdmin(user) && !actor.isSuperAdmin()) {
+            throw new BusinessException("只有超级管理员可以修改超级管理员账号的科目范围");
+        }
+        user.setSubjects(resolveSubjects(subjectIds, actor));
+        revokeTokens(user);
         return AdminUserResponse.from(userRepository.save(user));
     }
 
     @Transactional
     public void resetPassword(Long id, String password, AdminPrincipal actor) {
         AdminUser user = findUser(id);
+        requireManageableUser(user, actor);
         if (user.getId().equals(actor.id())) {
             throw new BusinessException("请通过个人安全设置修改自己的密码");
         }
-        if (hasSuperAdmin(user) && !actor.roles().contains("super_admin")) {
+        if (hasSuperAdmin(user) && !actor.isSuperAdmin()) {
             throw new BusinessException("只有超级管理员可以重置超级管理员密码");
         }
         user.setPasswordHash(passwordEncoder.encode(password));
-    }
-
-    @Transactional(readOnly = true)
-    public List<RoleResponse> roles() {
-        return roleRepository.findAll().stream().map(RoleResponse::from).toList();
-    }
-
-    @Transactional(readOnly = true)
-    public List<RoleResponse.PermissionItem> permissions() {
-        return permissionRepository.findAll().stream()
-                .map(RoleResponse.PermissionItem::from)
-                .toList();
+        user.setFailedLoginAttempts(0);
+        user.setLockedUntil(null);
+        revokeTokens(user);
+        userRepository.save(user);
     }
 
     @Transactional
-    public RoleResponse updateRolePermissions(Long roleId, RolePermissionsRequest request) {
-        Role role = roleRepository.findById(roleId)
-                .orElseThrow(() -> new ResourceNotFoundException("角色不存在：" + roleId));
-        if ("super_admin".equals(role.getCode())) {
-            throw new BusinessException("超级管理员权限不可通过此接口修改");
+    public AdminUserResponse unlockUser(Long id, AdminPrincipal actor) {
+        AdminUser user = findUser(id);
+        requireManageableUser(user, actor);
+        user.setFailedLoginAttempts(0);
+        user.setLockedUntil(null);
+        return AdminUserResponse.from(userRepository.save(user));
+    }
+
+    @Transactional
+    public void forceLogout(Long id, AdminPrincipal actor) {
+        AdminUser user = findUser(id);
+        if (user.getId().equals(actor.id())) {
+            throw new BusinessException("不能强制下线当前登录账号");
         }
-        List<Permission> permissions = permissionRepository.findAllById(request.permissionIds());
-        if (permissions.size() != request.permissionIds().size()) {
-            throw new BusinessException("包含不存在的权限标识");
-        }
-        role.setPermissions(new HashSet<>(permissions));
-        return RoleResponse.from(roleRepository.save(role));
+        requireManageableUser(user, actor);
+        revokeTokens(user);
+        userRepository.save(user);
     }
 
     private AdminUser findUser(Long id) {
@@ -162,14 +178,64 @@ public class AdminManagementService {
         return new HashSet<>(roles);
     }
 
+    private Set<Subject> resolveSubjects(Set<Long> subjectIds, AdminPrincipal actor) {
+        if (subjectIds == null || subjectIds.isEmpty()) {
+            return new HashSet<>();
+        }
+        List<Subject> subjects = subjectRepository.findAllById(subjectIds);
+        if (subjects.size() != subjectIds.size()) {
+            throw new BusinessException("包含不存在的科目");
+        }
+        for (Subject subject : subjects) {
+            if (!actor.canAccessSubject(subject.getId())) {
+                throw new BusinessException(403, HttpStatus.FORBIDDEN, "不能分配超出自身权限范围的科目");
+            }
+        }
+        return new HashSet<>(subjects);
+    }
+
+    private void requireManageableUser(AdminUser user, AdminPrincipal actor) {
+        if (actor.isSuperAdmin()) {
+            return;
+        }
+        if (hasSuperAdmin(user)) {
+            throw new BusinessException(403, HttpStatus.FORBIDDEN, "只有超级管理员可以管理超级管理员账号");
+        }
+        Set<String> actorPermissions = actor.permissions();
+        boolean elevated = user.getRoles().stream()
+                .flatMap(role -> role.getPermissions().stream())
+                .map(Permission::getCode)
+                .anyMatch(code -> !actorPermissions.contains(code));
+        if (elevated) {
+            throw new BusinessException(403, HttpStatus.FORBIDDEN, "无权管理权限高于自身的账号");
+        }
+    }
+
+    private void revokeTokens(AdminUser user) {
+        user.setTokenVersion(user.getTokenVersion() + 1);
+    }
+
     private boolean hasSuperAdmin(AdminUser user) {
         return user.getRoles().stream().anyMatch(role -> "super_admin".equals(role.getCode()));
     }
 
     private void requireSuperAdminAssignment(Set<Role> roles, AdminPrincipal actor) {
         if (roles.stream().anyMatch(role -> "super_admin".equals(role.getCode()))
-                && !actor.roles().contains("super_admin")) {
+                && !actor.isSuperAdmin()) {
             throw new BusinessException("只有超级管理员可以分配超级管理员角色");
+        }
+    }
+
+    private void requireAssignableRoles(Set<Role> roles, AdminPrincipal actor) {
+        if (actor.isSuperAdmin()) {
+            return;
+        }
+        boolean elevated = roles.stream()
+                .flatMap(role -> role.getPermissions().stream())
+                .map(Permission::getCode)
+                .anyMatch(code -> !actor.permissions().contains(code));
+        if (elevated) {
+            throw new BusinessException(403, HttpStatus.FORBIDDEN, "不能分配超出自身权限范围的角色");
         }
     }
 

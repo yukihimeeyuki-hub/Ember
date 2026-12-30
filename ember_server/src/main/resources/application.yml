@@ -1,0 +1,37 @@
+spring:
+  application:
+    name: ember_server
+  # 默认使用开发环境（SQLite），生产环境通过 --spring.profiles.active=prod 或 SPRING_PROFILES_ACTIVE=prod 切换
+  profiles:
+    default: dev
+  # 批量导入文件大小限制
+  servlet:
+    multipart:
+      max-file-size: ${IMPORT_MAX_FILE_SIZE:10MB}
+      max-request-size: ${IMPORT_MAX_REQUEST_SIZE:12MB}
+
+# 管理端鉴权
+app:
+  jwt:
+    secret: ${JWT_SECRET:ember-dev-secret-change-me-please-0123456789}
+    ttl: ${JWT_TTL:12h}
+  # 初始化超级管理员（仅当账号不存在时创建）
+  seed:
+    admin:
+      username: ${SEED_ADMIN_USERNAME:admin}
+      password: ${SEED_ADMIN_PASSWORD:Admin@123}
+  # 登录安全策略
+  security:
+    max-login-failures: ${LOGIN_MAX_FAILURES:5}
+    lock-duration: ${LOGIN_LOCK_DURATION:15m}
+  # SRS 复习参数
+  review:
+    max-interval-days: ${REVIEW_MAX_INTERVAL_DAYS:180}
+    daily-limit: ${REVIEW_DAILY_LIMIT:100}
+    initial-ease: ${REVIEW_INITIAL_EASE:2.5}
+  # 大模型（OpenAI 兼容接口）；未配置 base-url/api-key 时自动降级为本地相似度评分
+  ai:
+    base-url: ${AI_BASE_URL:}
+    api-key: ${AI_API_KEY:}
+    model: ${AI_MODEL:gpt-4o-mini}
+    timeout-seconds: ${AI_TIMEOUT_SECONDS:20}

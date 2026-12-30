@@ -11,6 +11,9 @@ public record AdminUserResponse(
         String nickname,
         String status,
         Set<String> roles,
+        Set<Long> subjectIds,
+        Instant lockedUntil,
+        Instant lastLoginAt,
         Instant createdAt
 ) {
     public static AdminUserResponse from(AdminUser user) {
@@ -20,6 +23,9 @@ public record AdminUserResponse(
                 user.getNickname(),
                 user.getStatus(),
                 user.getRoles().stream().map(role -> role.getCode()).collect(java.util.stream.Collectors.toSet()),
+                user.getSubjects().stream().map(subject -> subject.getId()).collect(java.util.stream.Collectors.toSet()),
+                user.getLockedUntil(),
+                user.getLastLoginAt(),
                 user.getCreatedAt()
         );
     }

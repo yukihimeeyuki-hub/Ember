@@ -10,6 +10,7 @@ public record RoleResponse(
         Long id,
         String code,
         String name,
+        String description,
         String status,
         Set<PermissionItem> permissions
 ) {
@@ -18,15 +19,18 @@ public record RoleResponse(
                 role.getId(),
                 role.getCode(),
                 role.getName(),
+                role.getDescription(),
                 role.getStatus(),
                 role.getPermissions().stream().map(PermissionItem::from).collect(Collectors.toSet())
         );
     }
 
-    public record PermissionItem(Long id, String code, String name, String module, String type) {
+    public record PermissionItem(Long id, String code, String name, String module, String type,
+                                 String description, int sortOrder, String status) {
         public static PermissionItem from(Permission permission) {
             return new PermissionItem(permission.getId(), permission.getCode(),
-                    permission.getName(), permission.getModule(), permission.getType());
+                    permission.getName(), permission.getModule(), permission.getType(),
+                    permission.getDescription(), permission.getSortOrder(), permission.getStatus());
         }
     }
 }

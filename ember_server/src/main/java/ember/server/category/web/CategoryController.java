@@ -34,7 +34,7 @@ public class CategoryController {
             @RequestAttribute(AdminPrincipal.ATTRIBUTE) AdminPrincipal principal,
             @RequestParam Long subjectId) {
         principal.requirePermission(PERMISSION);
-        return ApiResponse.ok(categoryService.tree(subjectId));
+        return ApiResponse.ok(categoryService.tree(subjectId, principal));
     }
 
     @PostMapping
@@ -42,7 +42,7 @@ public class CategoryController {
             @RequestAttribute(AdminPrincipal.ATTRIBUTE) AdminPrincipal principal,
             @Valid @RequestBody CategoryRequest request) {
         principal.requirePermission(PERMISSION);
-        return ApiResponse.ok(categoryService.create(request));
+        return ApiResponse.ok(categoryService.create(request, principal));
     }
 
     @PutMapping("/{id}")
@@ -51,7 +51,7 @@ public class CategoryController {
             @PathVariable Long id,
             @Valid @RequestBody CategoryRequest request) {
         principal.requirePermission(PERMISSION);
-        return ApiResponse.ok(categoryService.update(id, request));
+        return ApiResponse.ok(categoryService.update(id, request, principal));
     }
 
     @DeleteMapping("/{id}")
@@ -59,7 +59,7 @@ public class CategoryController {
             @RequestAttribute(AdminPrincipal.ATTRIBUTE) AdminPrincipal principal,
             @PathVariable Long id) {
         principal.requirePermission(PERMISSION);
-        categoryService.delete(id);
+        categoryService.delete(id, principal);
         return ApiResponse.ok();
     }
 }

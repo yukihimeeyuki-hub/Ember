@@ -7,6 +7,8 @@ public record CurrentUserResponse(
         String username,
         String nickname,
         Set<String> roles,
-        Set<String> permissions
+        Set<String> permissions,
+        Set<Long> subjectIds,
+        boolean superAdmin
 ) {
 }

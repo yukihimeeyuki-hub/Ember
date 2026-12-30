@@ -31,6 +31,16 @@ public class Permission extends BaseEntity {
     @Column(nullable = false, length = 16)
     private String type;
 
+    @Column(length = 255)
+    private String description;
+
+    @Column(nullable = false, columnDefinition = "INT DEFAULT 0")
+    private int sortOrder = 0;
+
+    /** ENABLED / DISABLED；停用后不会计入管理员的有效权限 */
+    @Column(nullable = false, length = 16, columnDefinition = "VARCHAR(16) DEFAULT 'ENABLED'")
+    private String status = "ENABLED";
+
     @ManyToMany(mappedBy = "permissions", fetch = FetchType.LAZY)
     private Set<Role> roles = new HashSet<>();
 
@@ -64,6 +74,30 @@ public class Permission extends BaseEntity {
 
     public void setType(String type) {
         this.type = type;
+    }
+
+    public String getDescription() {
+        return description;
+    }
+
+    public void setDescription(String description) {
+        this.description = description;
+    }
+
+    public int getSortOrder() {
+        return sortOrder;
+    }
+
+    public void setSortOrder(int sortOrder) {
+        this.sortOrder = sortOrder;
+    }
+
+    public String getStatus() {
+        return status;
+    }
+
+    public void setStatus(String status) {
+        this.status = status;
     }
 
     public Set<Role> getRoles() {

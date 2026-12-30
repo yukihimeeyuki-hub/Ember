@@ -5,6 +5,7 @@ import ember.server.question.entity.QuestionOption;
 import ember.server.question.entity.QuestionType;
 import ember.server.question.repository.QuestionRepository;
 import ember.server.common.exception.ResourceNotFoundException;
+import ember.server.security.AdminPrincipal;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import tools.jackson.databind.JsonNode;
@@ -35,9 +36,10 @@ public class GradingService {
     }
 
     @Transactional(readOnly = true)
-    public GradeResponse gradeById(Long questionId, List<String> answers) {
+    public GradeResponse gradeById(Long questionId, List<String> answers, AdminPrincipal principal) {
         Question question = questionRepository.findById(questionId)
                 .orElseThrow(() -> new ResourceNotFoundException("题目不存在：" + questionId));
+        principal.requireSubjectAccess(question.getSubject().getId());
         return grade(question, answers);
     }
 

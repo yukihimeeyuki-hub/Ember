@@ -6,6 +6,7 @@ import ember.server.security.AdminPrincipal;
 import jakarta.validation.Valid;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestAttribute;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -30,5 +31,12 @@ public class AuthController {
     public ApiResponse<CurrentUserResponse> me(
             @RequestAttribute(AdminPrincipal.ATTRIBUTE) AdminPrincipal principal) {
         return ApiResponse.ok(adminAuthService.currentUser(principal));
+    }
+
+    @PutMapping("/password")
+    public ApiResponse<LoginResponse> changePassword(
+            @RequestAttribute(AdminPrincipal.ATTRIBUTE) AdminPrincipal principal,
+            @Valid @RequestBody ChangePasswordRequest request) {
+        return ApiResponse.ok(adminAuthService.changePassword(principal, request));
     }
 }

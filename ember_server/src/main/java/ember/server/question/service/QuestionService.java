@@ -26,6 +26,7 @@ import org.springframework.transaction.annotation.Transactional;
 import java.util.List;
 import java.util.Locale;
 import java.util.Objects;
+import java.util.Set;
 
 @Service
 public class QuestionService {
@@ -45,7 +46,20 @@ public class QuestionService {
 
     @Transactional(readOnly = true)
     public PageResult<QuestionResponse> list(String keyword, Long subjectId, Long categoryId,
-                                             QuestionType type, QuestionStatus status, int page, int size) {
+                                             QuestionType type, QuestionStatus status, int page, int size,
+                                             AdminPrincipal principal) {
+        if (subjectId != null) {
+            principal.requireSubjectAccess(subjectId);
+        }
+        if (categoryId != null) {
+            Category category = categoryRepository.findById(categoryId)
+                    .orElseThrow(() -> new ResourceNotFoundException("分类不存在：" + categoryId));
+            principal.requireSubjectAccess(category.getSubject().getId());
+        }
+        Set<Long> allowedSubjects = principal.isSuperAdmin() ? null : principal.subjectIds();
+        if (allowedSubjects != null && subjectId == null && allowedSubjects.isEmpty()) {
+            return new PageResult<>(List.of(), 0);
+        }
         String normalized = keyword == null ? "" : keyword.trim().toLowerCase(Locale.ROOT);
         Specification<Question> specification = (root, query, builder) -> {
             var predicates = builder.conjunction();
@@ -54,6 +68,8 @@ public class QuestionService {
             }
             if (subjectId != null) {
                 predicates = builder.and(predicates, builder.equal(root.get("subject").get("id"), subjectId));
+            } else if (allowedSubjects != null) {
+                predicates = builder.and(predicates, root.get("subject").get("id").in(allowedSubjects));
             }
             if (categoryId != null) {
                 predicates = builder.and(predicates, builder.equal(root.get("category").get("id"), categoryId));
@@ -75,6 +91,7 @@ public class QuestionService {
 
     @Transactional
     public QuestionResponse create(QuestionRequest request, AdminPrincipal principal) {
+        principal.requireSubjectAccess(request.subjectId());
         Subject subject = requireSubject(request.subjectId());
         Category category = requireCategory(request.categoryId(), subject.getId());
         validator.validate(request);
@@ -88,9 +105,11 @@ public class QuestionService {
     }
 
     @Transactional
-    public QuestionResponse update(Long id, QuestionRequest request) {
+    public QuestionResponse update(Long id, QuestionRequest request, AdminPrincipal principal) {
         Question question = questionRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("题目不存在：" + id));
+        principal.requireSubjectAccess(question.getSubject().getId());
+        principal.requireSubjectAccess(request.subjectId());
         Subject subject = requireSubject(request.subjectId());
         Category category = requireCategory(request.categoryId(), subject.getId());
         validator.validate(request);
@@ -103,9 +122,10 @@ public class QuestionService {
     }
 
     @Transactional
-    public void delete(Long id) {
+    public void delete(Long id, AdminPrincipal principal) {
         Question question = questionRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("题目不存在：" + id));
+        principal.requireSubjectAccess(question.getSubject().getId());
         if (question.getStatus() != QuestionStatus.DRAFT) {
             throw new BusinessException(409, HttpStatus.CONFLICT, "只有草稿题目可以删除，请先将题目退回草稿");
         }

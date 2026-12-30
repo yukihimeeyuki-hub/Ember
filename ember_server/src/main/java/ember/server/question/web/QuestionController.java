@@ -39,7 +39,7 @@ public class QuestionController {
             @RequestParam(defaultValue = "1") int page,
             @RequestParam(defaultValue = "20") int size) {
         principal.requirePermission("question:view");
-        return ApiResponse.ok(service.list(keyword, subjectId, categoryId, type, status, page, size));
+        return ApiResponse.ok(service.list(keyword, subjectId, categoryId, type, status, page, size, principal));
     }
 
     @PostMapping
@@ -59,7 +59,7 @@ public class QuestionController {
         if (request.status() == QuestionStatus.PUBLISHED || request.status() == QuestionStatus.ARCHIVED) {
             principal.requirePermission("question:publish");
         }
-        return ApiResponse.ok(service.update(id, request));
+        return ApiResponse.ok(service.update(id, request, principal));
     }
 
     @DeleteMapping("/{id}")
@@ -67,7 +67,7 @@ public class QuestionController {
             @RequestAttribute(AdminPrincipal.ATTRIBUTE) AdminPrincipal principal,
             @PathVariable Long id) {
         principal.requirePermission("question:delete");
-        service.delete(id);
+        service.delete(id, principal);
         return ApiResponse.ok();
     }
 }

@@ -30,10 +30,11 @@ public class SubjectController {
 
     @GetMapping
     public ApiResponse<PageResult<SubjectResponse>> list(
+            @RequestAttribute(AdminPrincipal.ATTRIBUTE) AdminPrincipal principal,
             @RequestParam(required = false) String keyword,
             @RequestParam(defaultValue = "1") int page,
             @RequestParam(defaultValue = "10") int size) {
-        return ApiResponse.ok(subjectService.list(keyword, page, size));
+        return ApiResponse.ok(subjectService.list(keyword, page, size, principal));
     }
 
     @PostMapping
@@ -41,7 +42,7 @@ public class SubjectController {
             @RequestAttribute(AdminPrincipal.ATTRIBUTE) AdminPrincipal principal,
             @Valid @RequestBody SubjectRequest request) {
         principal.requirePermission(PERMISSION);
-        return ApiResponse.ok(subjectService.create(request));
+        return ApiResponse.ok(subjectService.create(request, principal));
     }
 
     @PutMapping("/{id}")
@@ -50,7 +51,7 @@ public class SubjectController {
             @PathVariable Long id,
             @Valid @RequestBody SubjectRequest request) {
         principal.requirePermission(PERMISSION);
-        return ApiResponse.ok(subjectService.update(id, request));
+        return ApiResponse.ok(subjectService.update(id, request, principal));
     }
 
     @DeleteMapping("/{id}")
@@ -58,7 +59,7 @@ public class SubjectController {
             @RequestAttribute(AdminPrincipal.ATTRIBUTE) AdminPrincipal principal,
             @PathVariable Long id) {
         principal.requirePermission(PERMISSION);
-        subjectService.delete(id);
+        subjectService.delete(id, principal);
         return ApiResponse.ok();
     }
 }

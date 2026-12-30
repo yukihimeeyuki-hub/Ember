@@ -386,7 +386,7 @@ async function commitImport() {
           <el-button v-if="userStore.permissions.includes('question:import')" @click="openImport">
             批量导入
           </el-button>
-          <el-button type="primary" @click="openCreate">
+          <el-button v-if="userStore.permissions.includes('question:create')" type="primary" @click="openCreate">
             新增题目
           </el-button>
         </div>
@@ -413,6 +413,7 @@ async function commitImport() {
         <el-table-column label="操作" width="150" fixed="right">
           <template #default="{ row }">
             <el-button
+              v-if="userStore.permissions.includes('question:update')"
               link
               type="primary"
               :disabled="row.status === 'ARCHIVED' || (row.status === 'PUBLISHED' && !userStore.permissions.includes('question:publish'))"
@@ -420,7 +421,13 @@ async function commitImport() {
             >
               编辑
             </el-button>
-            <el-button link type="danger" :disabled="row.status !== 'DRAFT'" @click="remove(row as Question)">
+            <el-button
+              v-if="userStore.permissions.includes('question:delete')"
+              link
+              type="danger"
+              :disabled="row.status !== 'DRAFT'"
+              @click="remove(row as Question)"
+            >
               删除
             </el-button>
           </template>

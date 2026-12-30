@@ -8,3 +8,12 @@ export function getCurrentUserApi() {
     method: "get"
   })
 }
+
+/** 修改当前登录管理员密码 */
+export function changePasswordApi(data: { oldPassword: string, newPassword: string }) {
+  return request<ApiResponseData<{ token: string }>>({
+    url: "auth/password",
+    method: "put",
+    data
+  })
+}

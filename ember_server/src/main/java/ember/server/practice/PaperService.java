@@ -6,6 +6,7 @@ import ember.server.question.entity.Question;
 import ember.server.question.entity.QuestionOption;
 import ember.server.question.entity.QuestionStatus;
 import ember.server.question.repository.QuestionRepository;
+import ember.server.security.AdminPrincipal;
 import ember.server.subject.repository.SubjectRepository;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
@@ -33,6 +34,16 @@ public class PaperService {
 
     @Transactional(readOnly = true)
     public PaperResponse generate(PaperRequest request) {
+        return generateInternal(request);
+    }
+
+    @Transactional(readOnly = true)
+    public PaperResponse generate(PaperRequest request, AdminPrincipal principal) {
+        principal.requireSubjectAccess(request.subjectId());
+        return generateInternal(request);
+    }
+
+    private PaperResponse generateInternal(PaperRequest request) {
         subjectRepository.findById(request.subjectId())
                 .orElseThrow(() -> new ResourceNotFoundException("科目不存在：" + request.subjectId()));
         int count = request.count() == null ? 10 : request.count();

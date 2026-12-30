@@ -21,6 +21,6 @@ public class StatsController {
     public ApiResponse<StatsOverviewResponse> overview(
             @RequestAttribute(AdminPrincipal.ATTRIBUTE) AdminPrincipal principal) {
         principal.requirePermission("analytics:view");
-        return ApiResponse.ok(statsService.overview());
+        return ApiResponse.ok(statsService.overview(principal));
     }
 }

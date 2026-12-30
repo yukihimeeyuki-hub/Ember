@@ -65,6 +65,9 @@ function createInstance() {
         case 408:
           error.message = "请求超时"
           break
+        case 423:
+          error.message = message || "账号已锁定"
+          break
         case 500:
           error.message = "服务器内部错误"
           break
