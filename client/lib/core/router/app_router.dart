@@ -4,6 +4,7 @@ import '../../features/auth/presentation/login_page.dart';
 import '../../features/home/presentation/home_page.dart';
 import '../../features/practice/presentation/history_page.dart';
 import '../../features/practice/presentation/practice_page.dart';
+import '../../features/recitation/presentation/recitation_page.dart';
 import '../../features/review/presentation/review_page.dart';
 import '../../features/settings/presentation/settings_page.dart';
 import '../../shared/widgets/app_shell.dart';
@@ -53,6 +54,10 @@ class AppRouter {
           GoRoute(
             path: RoutePaths.review,
             builder: (context, state) => const ReviewPage(),
+          ),
+          GoRoute(
+            path: RoutePaths.recitation,
+            builder: (context, state) => const RecitationPage(),
           ),
           GoRoute(
             path: RoutePaths.history,

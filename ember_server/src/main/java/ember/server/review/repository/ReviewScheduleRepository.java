@@ -17,6 +17,8 @@ public interface ReviewScheduleRepository extends JpaRepository<ReviewSchedule, 
     List<ReviewSchedule> findByUserIdAndNextReviewAtLessThanEqualOrderByNextReviewAtAsc(
             Long userId, Instant now, Pageable pageable);
 
+    List<ReviewSchedule> findByUserIdOrderByNextReviewAtAsc(Long userId);
+
     long countByUserIdAndNextReviewAtLessThanEqual(Long userId, Instant now);
 
     long countByUserIdAndState(Long userId, ReviewState state);

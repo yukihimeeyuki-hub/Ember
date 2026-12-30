@@ -1,10 +1,8 @@
 <script lang="ts" setup>
-import type { FormInstance, FormRules } from "element-plus"
 import type { Category } from "@@/apis/categories/type"
-import type { Question, QuestionPayload, QuestionStatus, QuestionType } from "@@/apis/questions/type"
-import type { ImportResult } from "@@/apis/questions/type"
+import type { ImportResult, Question, QuestionPayload, QuestionStatus, QuestionType } from "@@/apis/questions/type"
 import type { Subject } from "@@/apis/subjects/type"
-import RichTextEditor from "@/components/RichTextEditor.vue"
+import type { FormInstance, FormRules } from "element-plus"
 import { getCategoryTreeApi } from "@@/apis/categories"
 import {
   commitQuestionImportApi,
@@ -17,6 +15,7 @@ import {
 } from "@@/apis/questions"
 import { getSubjectListApi } from "@@/apis/subjects"
 import { ElMessage, ElMessageBox } from "element-plus"
+import RichTextEditor from "@/components/RichTextEditor.vue"
 import { useUserStore } from "@/pinia/stores/user"
 
 const questionTypes: Array<{ value: QuestionType, label: string }> = [
@@ -165,8 +164,9 @@ async function fetchList() {
 
 async function onFilterSubjectChange() {
   filterCategoryId.value = undefined
-  if (filterSubjectId.value) await fetchCategories(filterSubjectId.value)
-  else {
+  if (filterSubjectId.value) {
+    await fetchCategories(filterSubjectId.value)
+  } else {
     categoryTree.value = []
     categoryOptions.value = []
   }
@@ -504,7 +504,7 @@ async function commitImport() {
             </div>
           </el-form-item>
           <el-form-item label="参考答案">
-            <el-input v-model="form.answer" type="textarea" :rows="2" maxlength="20000" show-word-limit placeholder="填空/简答/翻译等题型必填；客观选择题以选项正确标记为准" />
+            <el-input v-model="form.answer" type="textarea" :rows="2" maxlength="20000" show-word-limit placeholder="填空/简答/翻译/词汇等题型必填；词汇题填目标拼写，翻译题填参考译文；客观选择题以选项正确标记为准" />
           </el-form-item>
           <el-form-item label="解析">
             <el-input v-model="form.analysis" type="textarea" :rows="2" maxlength="50000" show-word-limit />

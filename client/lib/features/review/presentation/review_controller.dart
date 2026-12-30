@@ -13,18 +13,20 @@ class ReviewController extends ChangeNotifier {
   ReviewStats? _stats;
   bool _busy = false;
   String? _errorMessage;
+  String _mode = 'DUE';
 
   List<ReviewItem> get items => _items;
   ReviewStats? get stats => _stats;
   bool get busy => _busy;
   String? get errorMessage => _errorMessage;
+  String get mode => _mode;
 
   Future<void> load() async {
     _busy = true;
     _errorMessage = null;
     notifyListeners();
     try {
-      _items = await _repository.today();
+      _items = await _repository.today(mode: _mode);
       _stats = await _repository.stats();
     } on ApiException catch (error) {
       _errorMessage = error.message;
@@ -32,6 +34,12 @@ class ReviewController extends ChangeNotifier {
       _busy = false;
       notifyListeners();
     }
+  }
+
+  Future<void> setMode(String mode) async {
+    if (_mode == mode) return;
+    _mode = mode;
+    await load();
   }
 
   Future<void> submitQuality(ReviewItem item, int quality) async {

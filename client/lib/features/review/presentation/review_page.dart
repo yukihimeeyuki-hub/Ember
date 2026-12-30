@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_widget_from_html_core/flutter_widget_from_html_core.dart';
+import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 
+import '../../../core/router/route_paths.dart';
 import '../../../core/theme/app_tokens.dart';
 import '../../../shared/widgets/app_shell.dart';
 import '../../../shared/widgets/surface_cards.dart';
@@ -40,6 +42,8 @@ class _ReviewPageState extends State<ReviewPage> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   _ReviewSummary(controller: controller),
+                  const SizedBox(height: 14),
+                  _ReviewModeSelector(controller: controller),
                   const SizedBox(height: 18),
                   if (controller.errorMessage != null)
                     Padding(
@@ -158,8 +162,47 @@ class _ReviewSummary extends StatelessWidget {
                 _SummaryItem(label: '需加强', value: stats.criticalCount),
               ],
             ),
+          const SizedBox(height: 14),
+          OutlinedButton.icon(
+            onPressed: () => context.go(RoutePaths.recitation),
+            style: OutlinedButton.styleFrom(
+              foregroundColor: Colors.white,
+              side: BorderSide(color: Colors.white.withValues(alpha: 0.55)),
+            ),
+            icon: const Icon(Icons.style_outlined, size: 18),
+            label: const Text('外语背诵模式'),
+          ),
         ],
       ),
+    );
+  }
+}
+
+class _ReviewModeSelector extends StatelessWidget {
+  const _ReviewModeSelector({required this.controller});
+
+  final ReviewController controller;
+
+  static const _modes = [
+    ('DUE', '今日到期', Icons.today_outlined),
+    ('WRONG', '错题强化', Icons.replay_circle_filled_outlined),
+    ('SPRINT', '冲刺复习', Icons.bolt_outlined),
+  ];
+
+  @override
+  Widget build(BuildContext context) {
+    return Wrap(
+      spacing: 8,
+      runSpacing: 8,
+      children: [
+        for (final mode in _modes)
+          ChoiceChip(
+            avatar: Icon(mode.$3, size: 16),
+            label: Text(mode.$2),
+            selected: controller.mode == mode.$1,
+            onSelected: controller.busy ? null : (_) => controller.setMode(mode.$1),
+          ),
+      ],
     );
   }
 }

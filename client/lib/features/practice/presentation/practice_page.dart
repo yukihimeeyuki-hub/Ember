@@ -735,6 +735,13 @@ class _ResultPanel extends StatelessWidget {
         : result.correct
             ? const Color(0xFF0E9F6E)
             : scheme.error;
+    final sourceLabel = switch (result.judgedBy) {
+      'LLM' => '大模型语义评分',
+      'SIMILARITY' => '本地相似度评分',
+      'KEYWORD' => '关键词匹配',
+      'AUTO' => '自动判分',
+      _ => null,
+    };
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
@@ -753,6 +760,13 @@ class _ResultPanel extends StatelessWidget {
                 result.pendingReview ? '待人工评分' : '得分 ${(result.score * 100).toStringAsFixed(0)} 分',
                 style: theme.textTheme.titleSmall?.copyWith(color: color),
               ),
+              if (sourceLabel != null) ...[
+                const SizedBox(width: 8),
+                Text(
+                  sourceLabel,
+                  style: theme.textTheme.bodySmall?.copyWith(color: color),
+                ),
+              ],
             ],
           ),
           if (result.matched.isNotEmpty) ...[

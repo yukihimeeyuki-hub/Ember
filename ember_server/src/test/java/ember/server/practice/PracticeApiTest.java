@@ -115,7 +115,16 @@ class PracticeApiTest {
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"answers\":[\"你好\"]}"))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.data.judgedBy").value("PENDING_LLM"));
+                .andExpect(jsonPath("$.data.judgedBy").value("SIMILARITY"))
+                .andExpect(jsonPath("$.data.correct").value(true))
+                .andExpect(jsonPath("$.data.score").value(1.0));
+        mockMvc.perform(post("/api/questions/" + translationId + "/grade")
+                        .header("Authorization", "Bearer " + token)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"answers\":[\"完全不同\"]}"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.judgedBy").value("SIMILARITY"))
+                .andExpect(jsonPath("$.data.correct").value(false));
     }
 
     @Test

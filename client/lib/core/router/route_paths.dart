@@ -6,9 +6,10 @@ class RoutePaths {
   static const String login = '/login';
   static const String practice = '/practice';
   static const String review = '/review';
+  static const String recitation = '/recitation';
   static const String history = '/history';
   static const String settings = '/settings';
 
   /// 需要登录才能访问的页面。
-  static const Set<String> protectedPaths = {practice, review, history, settings};
+  static const Set<String> protectedPaths = {practice, review, recitation, history, settings};
 }

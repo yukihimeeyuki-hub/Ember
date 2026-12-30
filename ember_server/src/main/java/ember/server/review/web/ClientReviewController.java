@@ -2,6 +2,7 @@ package ember.server.review.web;
 
 import ember.server.client.web.AppPrincipal;
 import ember.server.common.api.ApiResponse;
+import ember.server.review.entity.ReviewMode;
 import ember.server.review.service.ReviewService;
 import jakarta.validation.Valid;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -28,8 +29,9 @@ public class ClientReviewController {
     @GetMapping("/today")
     public ApiResponse<List<ReviewScheduleResponse>> today(
             @RequestAttribute(AppPrincipal.ATTRIBUTE) AppPrincipal principal,
-            @RequestParam(required = false) Integer limit) {
-        return ApiResponse.ok(reviewService.today(principal.id(), limit));
+            @RequestParam(required = false) Integer limit,
+            @RequestParam(required = false) String mode) {
+        return ApiResponse.ok(reviewService.today(principal.id(), limit, ReviewMode.parse(mode)));
     }
 
     @GetMapping("/stats")

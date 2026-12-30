@@ -231,12 +231,17 @@ class _QuickActions extends StatelessWidget {
     final entries = [
       (Icons.quiz_outlined, '随机练习', '随机抽题 · 即时判分', RoutePaths.practice),
       (Icons.event_repeat, '今日复习', 'SM-2 记忆曲线', RoutePaths.review),
+      (Icons.style_outlined, '外语背诵', '词汇拼写 · 双向翻译', RoutePaths.recitation),
       (Icons.insights_outlined, '答题记录', '查看作答与得分', RoutePaths.history),
     ];
     final tokens = context.tokens;
     return LayoutBuilder(
       builder: (context, constraints) {
-        final columns = constraints.maxWidth >= 760 ? 3 : 1;
+        final columns = constraints.maxWidth >= 900
+            ? 4
+            : constraints.maxWidth >= 680
+                ? 2
+                : 1;
         final spacing = tokens.spaceSm;
         final width = (constraints.maxWidth - spacing * (columns - 1)) / columns;
         return Wrap(

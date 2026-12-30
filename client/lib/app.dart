@@ -14,6 +14,8 @@ import 'features/home/data/health_repository.dart';
 import 'features/practice/data/practice_repository.dart';
 import 'features/practice/data/subject_repository.dart';
 import 'features/practice/presentation/practice_controller.dart';
+import 'features/recitation/data/recitation_repository.dart';
+import 'features/recitation/presentation/recitation_controller.dart';
 import 'features/review/data/review_repository.dart';
 import 'features/review/presentation/review_controller.dart';
 
@@ -74,6 +76,9 @@ class _EmberAppState extends State<EmberApp> {
         Provider<ReviewRepository>(
           create: (context) => ReviewRepository(context.read<ApiClient>()),
         ),
+        Provider<RecitationRepository>(
+          create: (context) => RecitationRepository(context.read<ApiClient>()),
+        ),
         ChangeNotifierProvider<PracticeController>(
           create: (context) => PracticeController(
             context.read<PracticeRepository>(),
@@ -82,6 +87,12 @@ class _EmberAppState extends State<EmberApp> {
         ),
         ChangeNotifierProvider<ReviewController>(
           create: (context) => ReviewController(context.read<ReviewRepository>()),
+        ),
+        ChangeNotifierProvider<RecitationController>(
+          create: (context) => RecitationController(
+            context.read<RecitationRepository>(),
+            context.read<SubjectRepository>(),
+          ),
         ),
         Provider<HealthRepository>(
           create: (context) => ApiHealthRepository(context.read<ApiClient>()),

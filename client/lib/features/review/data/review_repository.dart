@@ -6,10 +6,10 @@ class ReviewRepository {
 
   final ApiClient _client;
 
-  Future<List<ReviewItem>> today({int? limit}) {
+  Future<List<ReviewItem>> today({int? limit, String? mode}) {
     return _client.get<List<ReviewItem>>(
       '/api/client/review/today',
-      query: {'limit': ?limit},
+      query: {'limit': ?limit, 'mode': ?mode},
       decode: (json) => (json as List<dynamic>? ?? const [])
           .whereType<Map<String, dynamic>>()
           .map(ReviewItem.fromJson)

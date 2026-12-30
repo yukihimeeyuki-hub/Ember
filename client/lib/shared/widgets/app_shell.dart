@@ -19,6 +19,7 @@ class AppShell extends StatelessWidget {
     _NavItem(RoutePaths.home, '学习', Icons.auto_awesome_outlined, Icons.auto_awesome),
     _NavItem(RoutePaths.practice, '练习', Icons.quiz_outlined, Icons.quiz),
     _NavItem(RoutePaths.review, '复习', Icons.event_repeat_outlined, Icons.event_repeat),
+    _NavItem(RoutePaths.recitation, '背诵', Icons.style_outlined, Icons.style),
     _NavItem(RoutePaths.history, '记录', Icons.history_outlined, Icons.history),
   ];
 

@@ -1,5 +1,7 @@
 package ember.server.practice;
 
+import ember.server.ai.TranslationScoreResponse;
+import ember.server.ai.TranslationScoreService;
 import ember.server.question.entity.Question;
 import ember.server.question.entity.QuestionOption;
 import ember.server.question.entity.QuestionType;
@@ -29,10 +31,13 @@ public class GradingService {
 
     private final ObjectMapper objectMapper;
     private final QuestionRepository questionRepository;
+    private final TranslationScoreService translationScoreService;
 
-    public GradingService(ObjectMapper objectMapper, QuestionRepository questionRepository) {
+    public GradingService(ObjectMapper objectMapper, QuestionRepository questionRepository,
+                          TranslationScoreService translationScoreService) {
         this.objectMapper = objectMapper;
         this.questionRepository = questionRepository;
+        this.translationScoreService = translationScoreService;
     }
 
     @Transactional(readOnly = true)
@@ -52,9 +57,24 @@ public class GradingService {
             case FILL_SINGLE, FILL_MULTI -> gradeFill(question, submitted);
             case VOCAB -> gradeVocab(question, submitted);
             case SHORT_ANSWER -> gradeShortAnswer(question, submitted);
-            case TRANSLATION -> new GradeResponse(question.getId(), false, 0, "PENDING_LLM",
-                    question.getAnswer(), List.of(), List.of(), "翻译题需要大模型或人工评分");
+            case TRANSLATION -> gradeTranslation(question, submitted);
         };
+    }
+
+    private GradeResponse gradeTranslation(Question question, List<String> answers) {
+        String submitted = answers.isEmpty() ? "" : answers.get(0).trim();
+        String reference = question.getAnswer() == null ? "" : question.getAnswer().trim();
+        if (submitted.isEmpty()) {
+            return new GradeResponse(question.getId(), false, 0, "SIMILARITY",
+                    reference, List.of(), List.of(), "未提交译文");
+        }
+        if (reference.isEmpty()) {
+            return new GradeResponse(question.getId(), false, 0, "PENDING_LLM",
+                    reference, List.of(), List.of(), "题目缺少参考译文，需人工评分");
+        }
+        TranslationScoreResponse score = translationScoreService.score(submitted, reference);
+        return new GradeResponse(question.getId(), score.passed(), score.score(), score.source(),
+                reference, List.of(), score.missingKeywords(), score.feedback());
     }
 
     private GradeResponse gradeSingleChoice(Question question, List<String> answers) {

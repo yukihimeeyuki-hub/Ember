@@ -38,14 +38,18 @@ public class TranslationScoreService {
         if (reference == null || reference.isBlank()) {
             throw new BusinessException("请提供参考译文或指定带参考答案的题目");
         }
+        return score(request.answer(), reference);
+    }
+
+    public TranslationScoreResponse score(String answer, String reference) {
         TranslationScoreResponse result = null;
         if (llmScorer.isEnabled()) {
             try {
-                result = llmScorer.score(request.answer(), reference);
+                result = llmScorer.score(answer, reference);
             } catch (RuntimeException ex) {
                 log.warn("大模型翻译评分不可用，降级为本地相似度评分：{}", ex.getMessage());
             }
         }
-        return result != null ? result : similarityScorer.score(request.answer(), reference);
+        return result != null ? result : similarityScorer.score(answer, reference);
     }
 }

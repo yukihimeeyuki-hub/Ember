@@ -24,11 +24,12 @@ app:
   security:
     max-login-failures: ${LOGIN_MAX_FAILURES:5}
     lock-duration: ${LOGIN_LOCK_DURATION:15m}
-  # SRS 复习参数
+  # SRS 复习参数（数据库首次无配置时使用，之后以管理端配置为准）
   review:
     max-interval-days: ${REVIEW_MAX_INTERVAL_DAYS:180}
     daily-limit: ${REVIEW_DAILY_LIMIT:100}
     initial-ease: ${REVIEW_INITIAL_EASE:2.5}
+    initial-interval-days: ${REVIEW_INITIAL_INTERVAL_DAYS:1}
   # 大模型（OpenAI 兼容接口）；未配置 base-url/api-key 时自动降级为本地相似度评分
   ai:
     base-url: ${AI_BASE_URL:}

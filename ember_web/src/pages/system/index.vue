@@ -1,5 +1,6 @@
 <script lang="ts" setup>
 import type { AdminUser, Permission, Role } from "@@/apis/admin/type"
+import type { ReviewConfig } from "@@/apis/review/type"
 import type { Subject } from "@@/apis/subjects/type"
 import type { FormInstance, FormRules } from "element-plus"
 import {
@@ -23,6 +24,7 @@ import {
   updateRolePermissionsApi,
   updateRoleStatusApi
 } from "@@/apis/admin"
+import { getReviewConfigApi, updateReviewConfigApi } from "@@/apis/review"
 import { getSubjectListApi } from "@@/apis/subjects"
 import { ElMessage, ElMessageBox } from "element-plus"
 import { useUserStore } from "@/pinia/stores/user"
@@ -76,7 +78,23 @@ const editingPermissionId = ref<number | null>(null)
 const userFormRef = useTemplateRef<FormInstance>("userFormRef")
 const roleFormRef = useTemplateRef<FormInstance>("roleFormRef")
 const permissionFormRef = useTemplateRef<FormInstance>("permissionFormRef")
+const reviewFormRef = useTemplateRef<FormInstance>("reviewFormRef")
 const permissionTreeRef = useTemplateRef<TreeInstance>("permissionTreeRef")
+const reviewConfig = ref<ReviewConfig | null>(null)
+const reviewConfigLoading = ref(false)
+const reviewConfigSubmitting = ref(false)
+const reviewForm = reactive({
+  maxIntervalDays: 180,
+  dailyLimit: 100,
+  initialEase: 2.5,
+  initialIntervalDays: 1
+})
+const reviewRules: FormRules = {
+  maxIntervalDays: [{ required: true, message: "请输入最大间隔天数", trigger: "blur" }],
+  dailyLimit: [{ required: true, message: "请输入每日复习上限", trigger: "blur" }],
+  initialEase: [{ required: true, message: "请输入初始难度因子", trigger: "blur" }],
+  initialIntervalDays: [{ required: true, message: "请输入初始间隔天数", trigger: "blur" }]
+}
 
 const userForm = reactive({
   username: "",
@@ -221,6 +239,33 @@ async function fetchAllSubjects() {
     all.push(...next.data.items)
   }
   subjects.value = all
+}
+
+async function fetchReviewConfig() {
+  reviewConfigLoading.value = true
+  try {
+    const { data } = await getReviewConfigApi()
+    reviewConfig.value = data
+    reviewForm.maxIntervalDays = data.maxIntervalDays
+    reviewForm.dailyLimit = data.dailyLimit
+    reviewForm.initialEase = data.initialEase
+    reviewForm.initialIntervalDays = data.initialIntervalDays
+  } finally {
+    reviewConfigLoading.value = false
+  }
+}
+
+async function saveReviewConfig() {
+  const valid = await reviewFormRef.value?.validate().catch(() => false)
+  if (!valid) return
+  reviewConfigSubmitting.value = true
+  try {
+    const { data } = await updateReviewConfigApi({ ...reviewForm })
+    reviewConfig.value = data
+    ElMessage.success("复习参数已保存")
+  } finally {
+    reviewConfigSubmitting.value = false
+  }
 }
 
 function openCreateUser() {
@@ -505,6 +550,7 @@ onMounted(async () => {
   }
   if (canViewUsers.value || canManageUsers.value) await fetchAllSubjects()
   if (canViewUsers.value) await fetchUsers()
+  if (canManageSystem.value) await fetchReviewConfig()
 })
 </script>
 
@@ -738,7 +784,34 @@ onMounted(async () => {
       </el-tab-pane>
 
       <el-tab-pane v-if="canManageSystem" label="复习参数" name="review">
-        <el-empty description="复习参数将在 SRS 模块实施时开放配置" />
+        <el-card v-loading="reviewConfigLoading" shadow="never" class="review-config-card">
+          <el-form ref="reviewFormRef" :model="reviewForm" :rules="reviewRules" label-width="150px">
+            <el-form-item label="最大间隔天数" prop="maxIntervalDays">
+              <el-input-number v-model="reviewForm.maxIntervalDays" :min="1" :max="3650" />
+              <span class="form-tip">单题复习间隔上限，超出后按上限排期</span>
+            </el-form-item>
+            <el-form-item label="每日复习上限" prop="dailyLimit">
+              <el-input-number v-model="reviewForm.dailyLimit" :min="1" :max="1000" />
+              <span class="form-tip">到期队列与外语背诵队列每日最多呈现的题目数</span>
+            </el-form-item>
+            <el-form-item label="初始难度因子" prop="initialEase">
+              <el-input-number v-model="reviewForm.initialEase" :min="1.3" :max="3" :step="0.1" :precision="2" />
+              <span class="form-tip">SM-2 初始 EF，范围 1.3 - 3.0</span>
+            </el-form-item>
+            <el-form-item label="初始间隔天数" prop="initialIntervalDays">
+              <el-input-number v-model="reviewForm.initialIntervalDays" :min="1" :max="60" />
+              <span class="form-tip">新题首次答对后的复习间隔</span>
+            </el-form-item>
+            <el-form-item>
+              <el-button type="primary" :loading="reviewConfigSubmitting" @click="saveReviewConfig">
+                保存参数
+              </el-button>
+              <span v-if="reviewConfig?.updatedAt" class="form-tip">
+                最近更新：{{ reviewConfig.updatedAt }}
+              </span>
+            </el-form-item>
+          </el-form>
+        </el-card>
       </el-tab-pane>
     </el-tabs>
 
@@ -985,6 +1058,14 @@ onMounted(async () => {
   }
   .w-full {
     width: 100%;
+  }
+  .review-config-card {
+    max-width: 760px;
+  }
+  .form-tip {
+    margin-left: 12px;
+    color: var(--el-text-color-secondary);
+    font-size: 12px;
   }
 }
 </style>
