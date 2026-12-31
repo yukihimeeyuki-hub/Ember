@@ -95,11 +95,21 @@ class _SideRail extends StatelessWidget {
             const SizedBox(height: 18),
             _BrandMark(tokens: tokens),
             const SizedBox(height: 22),
-            for (final item in AppShell._items) ...[
-              _RailButton(item: item, location: location),
-              const SizedBox(height: 10),
-            ],
-            const Spacer(),
+            // 导航项放进可滚动区域：窗口较矮时只滚动中间导航，底部工具常驻，
+            // 避免整列 Column 溢出（之前会出现黄黑条纹 OVERFLOWED BY ...）。
+            Expanded(
+              child: SingleChildScrollView(
+                padding: EdgeInsets.zero,
+                child: Column(
+                  children: [
+                    for (final item in AppShell._items) ...[
+                      _RailButton(item: item, location: location),
+                      const SizedBox(height: 10),
+                    ],
+                  ],
+                ),
+              ),
+            ),
             const _ThemeToggle(),
             const SizedBox(height: 10),
             _RailAction(
