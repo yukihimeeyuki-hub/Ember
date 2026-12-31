@@ -594,16 +594,10 @@ class _QuestionPanel extends StatelessWidget {
                         ),
                       )
                     else
-                      TextField(
+                      _AnswerField(
+                        key: ValueKey(question.questionId),
+                        initialText: controller.textAnswerOf(question.questionId),
                         enabled: !controller.submitted,
-                        minLines: 3,
-                        maxLines: 6,
-                        controller: TextEditingController(
-                          text: controller.textAnswerOf(question.questionId),
-                        ),
-                        decoration: const InputDecoration(
-                          hintText: '输入作答内容；多空答案或关键词每行一个',
-                        ),
                         onChanged: (value) =>
                             controller.setTextAnswer(question.questionId, value),
                       ),
@@ -647,6 +641,49 @@ class _QuestionPanel extends StatelessWidget {
           ),
         ),
       ),
+    );
+  }
+}
+
+/// 文本作答题输入框：自己持有 TextEditingController，
+/// 避免在 build 里每次重建控制器导致输入时光标跳动、焦点丢失。
+class _AnswerField extends StatefulWidget {
+  const _AnswerField({
+    super.key,
+    required this.initialText,
+    required this.enabled,
+    required this.onChanged,
+  });
+
+  final String initialText;
+  final bool enabled;
+  final ValueChanged<String> onChanged;
+
+  @override
+  State<_AnswerField> createState() => _AnswerFieldState();
+}
+
+class _AnswerFieldState extends State<_AnswerField> {
+  late final TextEditingController _controller =
+      TextEditingController(text: widget.initialText);
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return TextField(
+      enabled: widget.enabled,
+      minLines: 3,
+      maxLines: 6,
+      controller: _controller,
+      decoration: const InputDecoration(
+        hintText: '输入作答内容；多空答案或关键词每行一个',
+      ),
+      onChanged: widget.onChanged,
     );
   }
 }
@@ -798,24 +835,31 @@ class _ResultPanel extends StatelessWidget {
             children: [
               Icon(Icons.analytics_outlined, size: 18, color: color),
               const SizedBox(width: 6),
-              Text(
-                result.pendingReview ? '待人工评分' : '得分 ${(result.score * 100).toStringAsFixed(0)} 分',
-                style: theme.textTheme.titleSmall?.copyWith(color: color),
+              Expanded(
+                child: Wrap(
+                  spacing: 8,
+                  runSpacing: 2,
+                  crossAxisAlignment: WrapCrossAlignment.center,
+                  children: [
+                    Text(
+                      result.pendingReview
+                          ? '待人工评分'
+                          : '得分 ${(result.score * 100).toStringAsFixed(0)} 分',
+                      style: theme.textTheme.titleSmall?.copyWith(color: color),
+                    ),
+                    if (sourceLabel != null)
+                      Text(
+                        sourceLabel,
+                        style: theme.textTheme.bodySmall?.copyWith(color: color),
+                      ),
+                    if (durationMs > 0)
+                      Text(
+                        '用时 ${(durationMs / 1000).toStringAsFixed(1)} 秒',
+                        style: theme.textTheme.bodySmall?.copyWith(color: color),
+                      ),
+                  ],
+                ),
               ),
-              if (sourceLabel != null) ...[
-                const SizedBox(width: 8),
-                Text(
-                  sourceLabel,
-                  style: theme.textTheme.bodySmall?.copyWith(color: color),
-                ),
-              ],
-              if (durationMs > 0) ...[
-                const SizedBox(width: 8),
-                Text(
-                  '用时 ${(durationMs / 1000).toStringAsFixed(1)} 秒',
-                  style: theme.textTheme.bodySmall?.copyWith(color: color),
-                ),
-              ],
             ],
           ),
           if (result.matched.isNotEmpty) ...[

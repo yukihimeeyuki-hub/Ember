@@ -146,7 +146,10 @@ class _HistoryTile extends StatelessWidget {
                   style: theme.textTheme.bodyMedium,
                 ),
                 const SizedBox(height: 6),
-                Row(
+                Wrap(
+                  spacing: 10,
+                  runSpacing: 2,
+                  crossAxisAlignment: WrapCrossAlignment.center,
                   children: [
                     Text(
                       _formatTime(item.createdAt),
@@ -154,7 +157,6 @@ class _HistoryTile extends StatelessWidget {
                         color: scheme.onSurfaceVariant,
                       ),
                     ),
-                    const SizedBox(width: 10),
                     Text(
                       pending ? '待评分' : '得分 ${(item.score * 100).toStringAsFixed(0)}',
                       style: theme.textTheme.bodySmall?.copyWith(
@@ -162,15 +164,13 @@ class _HistoryTile extends StatelessWidget {
                         fontWeight: FontWeight.w600,
                       ),
                     ),
-                    if (item.durationMs != null && item.durationMs! > 0) ...[
-                      const SizedBox(width: 10),
+                    if (item.durationMs != null && item.durationMs! > 0)
                       Text(
                         '用时 ${(item.durationMs! / 1000).toStringAsFixed(1)} 秒',
                         style: theme.textTheme.bodySmall?.copyWith(
                           color: scheme.onSurfaceVariant,
                         ),
                       ),
-                    ],
                   ],
                 ),
               ],

@@ -1,3 +1,5 @@
+import 'dart:ui' show PointerDeviceKind;
+
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -133,7 +135,23 @@ class _EmberView extends StatelessWidget {
       theme: AppTheme.light(themeController.accent),
       darkTheme: AppTheme.dark(themeController.accent),
       themeMode: themeController.mode,
+      scrollBehavior: const _EmberScrollBehavior(),
       routerConfig: AppRouter.router,
     );
   }
+}
+
+/// 桌面端默认的 Material 滚动手势不包含鼠标拖拽，用户按住鼠标拖动页面时会
+/// 感觉“内容超出了却滚不动”。这里把鼠标/触控板拖拽也纳入滚动，滚轮不变。
+class _EmberScrollBehavior extends MaterialScrollBehavior {
+  const _EmberScrollBehavior();
+
+  @override
+  Set<PointerDeviceKind> get dragDevices => const {
+        PointerDeviceKind.touch,
+        PointerDeviceKind.mouse,
+        PointerDeviceKind.trackpad,
+        PointerDeviceKind.stylus,
+        PointerDeviceKind.invertedStylus,
+      };
 }

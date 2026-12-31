@@ -181,19 +181,43 @@ class _RecitationHeader extends StatelessWidget {
                   value: controller.subjectId,
                   isExpanded: true,
                   dropdownColor: tokens.surfaceElevated,
+                  borderRadius: BorderRadius.circular(tokens.radiusMd),
                   iconEnabledColor: Colors.white,
+                  // 按钮文字为白色（渐变卡片上），但下拉弹层背景是浅色，
+                  // 弹层项必须单独指定前景色，否则白字白底看不见。
                   style: theme.textTheme.bodyMedium?.copyWith(
-                    color: Colors.white,
+                    color: theme.colorScheme.onSurface,
                   ),
+                  selectedItemBuilder: (context) => [
+                    const Text(
+                      '全部科目',
+                      style: TextStyle(color: Colors.white),
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                    for (final subject in controller.subjects)
+                      Text(
+                        subject.name,
+                        style: const TextStyle(color: Colors.white),
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                  ],
                   items: [
-                    const DropdownMenuItem<int?>(
+                    DropdownMenuItem<int?>(
                       value: null,
-                      child: Text('全部科目'),
+                      child: Text(
+                        '全部科目',
+                        style: TextStyle(color: theme.colorScheme.onSurface),
+                        overflow: TextOverflow.ellipsis,
+                      ),
                     ),
                     for (final subject in controller.subjects)
                       DropdownMenuItem<int?>(
                         value: subject.id,
-                        child: Text(subject.name),
+                        child: Text(
+                          subject.name,
+                          style: TextStyle(color: theme.colorScheme.onSurface),
+                          overflow: TextOverflow.ellipsis,
+                        ),
                       ),
                   ],
                   onChanged: controller.busy ? null : controller.selectSubject,
@@ -413,20 +437,28 @@ class _RecitationResultPanel extends StatelessWidget {
                 size: 20,
               ),
               const SizedBox(width: 8),
-              Text(
-                result.questionType == 'VOCAB'
-                    ? (result.correct ? '拼写正确' : '拼写错误')
-                    : (result.correct ? '翻译通过' : '翻译需要加强'),
-                style: theme.textTheme.titleSmall?.copyWith(color: color),
+              Expanded(
+                child: Wrap(
+                  spacing: 8,
+                  runSpacing: 2,
+                  crossAxisAlignment: WrapCrossAlignment.center,
+                  children: [
+                    Text(
+                      result.questionType == 'VOCAB'
+                          ? (result.correct ? '拼写正确' : '拼写错误')
+                          : (result.correct ? '翻译通过' : '翻译需要加强'),
+                      style: theme.textTheme.titleSmall?.copyWith(color: color),
+                    ),
+                    if (result.questionType == 'TRANSLATION')
+                      Text(
+                        '${(result.score * 100).round()} 分 · $sourceLabel',
+                        style: theme.textTheme.bodySmall?.copyWith(color: color),
+                      )
+                    else
+                      Text(sourceLabel, style: theme.textTheme.bodySmall),
+                  ],
+                ),
               ),
-              const Spacer(),
-              if (result.questionType == 'TRANSLATION')
-                Text(
-                  '${(result.score * 100).round()} 分 · $sourceLabel',
-                  style: theme.textTheme.bodySmall?.copyWith(color: color),
-                )
-              else
-                Text(sourceLabel, style: theme.textTheme.bodySmall),
             ],
           ),
           if (result.feedback.isNotEmpty) ...[

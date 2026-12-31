@@ -98,15 +98,19 @@ class _SideRail extends StatelessWidget {
             // 导航项放进可滚动区域：窗口较矮时只滚动中间导航，底部工具常驻，
             // 避免整列 Column 溢出（之前会出现黄黑条纹 OVERFLOWED BY ...）。
             Expanded(
-              child: SingleChildScrollView(
-                padding: EdgeInsets.zero,
-                child: Column(
-                  children: [
-                    for (final item in AppShell._items) ...[
-                      _RailButton(item: item, location: location),
-                      const SizedBox(height: 10),
+              child: ScrollConfiguration(
+                // 导航区可滚动但不要显示滚动条，保持侧边栏干净。
+                behavior: ScrollConfiguration.of(context).copyWith(scrollbars: false),
+                child: SingleChildScrollView(
+                  padding: EdgeInsets.zero,
+                  child: Column(
+                    children: [
+                      for (final item in AppShell._items) ...[
+                        _RailButton(item: item, location: location),
+                        const SizedBox(height: 10),
+                      ],
                     ],
-                  ],
+                  ),
                 ),
               ),
             ),
