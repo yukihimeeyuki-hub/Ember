@@ -56,11 +56,25 @@ class UpdateService {
       if (decoded is! Map<String, dynamic>) {
         return const UpdateCheckResult(UpdateCheckStatus.failed, message: '更新清单格式不正确');
       }
-      final version = (decoded['version'] ?? '').toString().trim();
+      // 服务端 `/api/client/app/update` 统一返回 {code, message, data}；
+      // 也兼容直接返回清单的静态 JSON 文件。
+      var manifest = decoded;
+      final data = decoded['data'];
+      if (data is Map<String, dynamic>) {
+        final code = decoded['code'];
+        if (code is num && code != 0) {
+          return UpdateCheckResult(
+            UpdateCheckStatus.failed,
+            message: (decoded['message'] ?? '更新检查失败').toString(),
+          );
+        }
+        manifest = data;
+      }
+      final version = (manifest['version'] ?? '').toString().trim();
       if (version.isEmpty || compareVersions(version, UpdateConfig.currentVersion) <= 0) {
         return const UpdateCheckResult(UpdateCheckStatus.upToDate);
       }
-      final downloadUrl = _resolveDownloadUrl(decoded);
+      final downloadUrl = _resolveDownloadUrl(manifest);
       if (downloadUrl.isEmpty) {
         return const UpdateCheckResult(UpdateCheckStatus.failed, message: '更新清单缺少下载地址');
       }
@@ -69,7 +83,7 @@ class UpdateService {
         info: UpdateInfo(
           version: version,
           downloadUrl: downloadUrl,
-          notes: (decoded['notes'] ?? '').toString(),
+          notes: (manifest['notes'] ?? '').toString(),
         ),
       );
     } on TimeoutException {

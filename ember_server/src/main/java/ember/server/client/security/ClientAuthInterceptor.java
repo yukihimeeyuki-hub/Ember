@@ -31,7 +31,10 @@ public class ClientAuthInterceptor implements HandlerInterceptor {
             return true;
         }
         String path = request.getRequestURI();
-        if (path.startsWith("/api/client/auth/login") || path.startsWith("/api/client/auth/register")) {
+        // 登录、注册、客户端更新清单无需 token
+        if (path.startsWith("/api/client/auth/login")
+                || path.startsWith("/api/client/auth/register")
+                || path.matches("^/api/client/app/update/?$")) {
             return true;
         }
         String header = request.getHeader("Authorization");

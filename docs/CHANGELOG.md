@@ -1,5 +1,14 @@
 # 变更记录
 
+## 未发布（2026-12-31 · 客户端桌面端增强）
+
+### 新增
+
+- 客户端桌面端（Windows / macOS / Linux）隐藏原生标题栏，自绘 Ember 风格标题栏（拖拽、双击最大化、最小化/最大化/关闭）。
+- 客户端系统托盘：左键显示/隐藏窗口，右键菜单「显示窗口 / 隐藏窗口」（随窗口状态动态切换）与「退出应用」；窗口关闭按钮改为收起到托盘。
+- 客户端自动更新：启动静默检查 + 设置页「检查更新」，更新弹窗展示说明、下载进度并调起安装；服务端新增免登录接口 `GET /api/client/app/update`，通过 `APP_UPDATE_VERSION` / `APP_UPDATE_NOTES` / `APP_UPDATE_URL` / `APP_UPDATE_{MACOS,WINDOWS,LINUX}_URL` 环境变量配置更新清单。
+- 客户端支持按配置文件区分环境：`config/dev.json`、`config/test.json`、`config/prod.json`，用 `--dart-define-from-file` 注入，设置页与标题栏显示当前环境。
+
 ## 未发布（2026-12-30 · 第三至第五阶段）
 
 ### 修复

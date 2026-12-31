@@ -35,6 +35,14 @@ app:
     daily-limit: ${REVIEW_DAILY_LIMIT:100}
     initial-ease: ${REVIEW_INITIAL_EASE:2.5}
     initial-interval-days: ${REVIEW_INITIAL_INTERVAL_DAYS:1}
+  # 客户端自动更新清单（GET /api/client/app/update，免登录）
+  update:
+    version: ${APP_UPDATE_VERSION:1.0.0}
+    notes: ${APP_UPDATE_NOTES:}
+    url: ${APP_UPDATE_URL:}
+    macos-url: ${APP_UPDATE_MACOS_URL:}
+    windows-url: ${APP_UPDATE_WINDOWS_URL:}
+    linux-url: ${APP_UPDATE_LINUX_URL:}
   # 大模型（OpenAI 兼容接口）；未配置 base-url/api-key 时自动降级为本地相似度评分
   ai:
     base-url: ${AI_BASE_URL:}

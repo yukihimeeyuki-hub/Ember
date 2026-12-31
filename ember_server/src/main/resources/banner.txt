@@ -1,0 +1,9 @@
+${AnsiColor.BRIGHT_MAGENTA}
+ _____  __  __   ____    _____  ____  
+| ____| |  \/  | | __ )  | ____| |  _ \ 
+|  _|   | |\/| | |  _ \  |  _|   | |_) |
+| |___  | |  | | | |_) | | |___  |  _ < 
+|_____| |_|  |_| |____/  |_____| |_| \_\
+${AnsiColor.DEFAULT}
+ ${AnsiColor.BRIGHT_MAGENTA}Ember · 智学刷题 服务端${AnsiColor.DEFAULT}  v${app.version:0.0.1-SNAPSHOT}  (${spring.application.name:ember_server})
+
