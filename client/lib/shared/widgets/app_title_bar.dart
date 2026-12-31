@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:window_manager/window_manager.dart';
 
+import '../../core/config/app_env.dart';
 import '../../core/theme/app_tokens.dart';
 
 /// 是否为需要自绘标题栏的桌面平台（Windows / macOS / Linux）。
@@ -122,6 +123,26 @@ class _AppTitleBarState extends State<AppTitleBar> {
           '智学刷题',
           style: theme.textTheme.bodySmall?.copyWith(color: scheme.onSurfaceVariant),
         ),
+        if (AppEnv.current.badge.isNotEmpty) ...[
+          const SizedBox(width: 8),
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1),
+            decoration: BoxDecoration(
+              color: (AppEnv.current.isProd ? scheme.primary : scheme.tertiary)
+                  .withValues(alpha: 0.14),
+              borderRadius: BorderRadius.circular(6),
+            ),
+            child: Text(
+              AppEnv.current.badge,
+              style: TextStyle(
+                fontSize: 10,
+                fontWeight: FontWeight.w700,
+                letterSpacing: 0.4,
+                color: AppEnv.current.isProd ? scheme.primary : scheme.tertiary,
+              ),
+            ),
+          ),
+        ],
       ],
     );
 

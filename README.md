@@ -27,8 +27,39 @@ Ember/
 ```powershell
 cd Ember
 flutter pub get
-flutter run           # 选择目标设备
+flutter run -d macos --dart-define-from-file=config/dev.json   # 指定环境运行
 ```
+
+### 环境配置（开发 / 测试 / 生产）
+
+环境差异全部放在 `config/*.json`，用 `--dart-define-from-file` 注入，不用改代码：
+
+| 配置文件 | 环境 | 说明 |
+| --- | --- | --- |
+| `config/dev.json` | 开发 | 本机服务端 `http://localhost:8080`，默认不自动检查更新 |
+| `config/test.json` | 测试 | 填测试环境地址（当前为示例域名，需替换） |
+| `config/prod.json` | 生产 | 填正式环境地址（当前为示例域名，需替换） |
+
+可配置字段：
+
+| 字段 | 说明 |
+| --- | --- |
+| `APP_ENV` | `dev` / `test` / `prod`，决定环境名称与标题栏角标（DEV / TEST，生产不显示角标） |
+| `API_BASE_URL` | 服务端接口地址 |
+| `UPDATE_MANIFEST_URL` | 可选，更新清单地址；缺省为 `${API_BASE_URL}/api/client/app/update` |
+| `UPDATE_AUTO_CHECK` | 是否在启动后自动检查更新（默认 `true`） |
+| `APP_VERSION` | 版本号（也可单独用 `--dart-define=APP_VERSION=x.y.z` 覆盖） |
+
+构建示例：
+
+```powershell
+flutter build macos --release --dart-define-from-file=config/prod.json --dart-define=APP_VERSION=1.0.1
+flutter build windows --release --dart-define-from-file=config/prod.json
+flutter build linux --release --dart-define-from-file=config/prod.json
+```
+
+> 不传 `--dart-define-from-file` 时按开发环境兜底（本机 localhost，Android 模拟器走 `10.0.2.2`）。
+> 设置页「关于」会显示当前环境与接口地址，避免测试/生产混淆。
 
 已预置依赖：
 

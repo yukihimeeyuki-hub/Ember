@@ -3,8 +3,8 @@ import 'api_config.dart';
 /// 客户端版本与自动更新配置。
 ///
 /// 更新清单地址优先级：
-/// 1. `--dart-define=UPDATE_MANIFEST_URL=https://.../update.json`
-/// 2. 默认走服务端 `${ApiConfig.baseUrl}/api/client/app/update`
+/// 1. 环境配置文件里的 `UPDATE_MANIFEST_URL`（`--dart-define-from-file=config/<env>.json`）
+/// 2. 默认走当前环境的服务端 `${ApiConfig.baseUrl}/api/client/app/update`
 ///
 /// 清单 JSON 格式：
 /// {
@@ -26,6 +26,6 @@ class UpdateConfig {
   static const String currentVersion =
       String.fromEnvironment('APP_VERSION', defaultValue: '1.0.0');
 
-  /// 启动后是否自动检查更新。
+  /// 启动后是否自动检查更新，由环境配置文件里的 `UPDATE_AUTO_CHECK` 控制。
   static const bool autoCheck = bool.fromEnvironment('UPDATE_AUTO_CHECK', defaultValue: true);
 }

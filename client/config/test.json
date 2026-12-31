@@ -1,0 +1,5 @@
+{
+  "APP_ENV": "test",
+  "API_BASE_URL": "https://ember-test.example.com",
+  "UPDATE_AUTO_CHECK": true
+}

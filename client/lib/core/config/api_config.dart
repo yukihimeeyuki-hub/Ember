@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart';
 
-/// 接口地址配置，可在运行时通过 `--dart-define=API_BASE_URL=...` 覆盖。
+/// 接口地址配置。优先使用环境配置文件（`config/<env>.json`）里的 `API_BASE_URL`，
+/// 通过 `--dart-define-from-file=config/dev.json` 注入；未指定时按本机开发地址兜底。
 class ApiConfig {
   const ApiConfig._();
 

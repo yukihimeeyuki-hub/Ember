@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 
 import '../../../core/config/api_config.dart';
+import '../../../core/config/app_env.dart';
 import '../../../core/config/update_config.dart';
 import '../../../core/router/app_router.dart';
 import '../../../core/theme/accent_palette.dart';
@@ -302,6 +303,12 @@ class _AboutCard extends StatelessWidget {
             padding: EdgeInsets.only(bottom: 8),
           ),
           const InfoRow(label: '应用', value: 'Ember · 智学刷题'),
+          InfoRow(
+            label: '环境',
+            value: AppEnv.current.badge.isEmpty
+                ? AppEnv.current.label
+                : '${AppEnv.current.label}（${AppEnv.current.badge}）',
+          ),
           const InfoRow(label: '版本', value: UpdateConfig.currentVersion),
           InfoRow(label: '接口', value: ApiConfig.baseUrl),
           if (isDesktopPlatform) ...[
