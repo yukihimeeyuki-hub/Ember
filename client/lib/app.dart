@@ -23,6 +23,7 @@ import 'features/report/data/report_repository.dart';
 import 'features/report/presentation/report_controller.dart';
 import 'features/review/data/review_repository.dart';
 import 'features/review/presentation/review_controller.dart';
+import 'shared/widgets/app_title_bar.dart';
 
 class EmberApp extends StatefulWidget {
   const EmberApp({super.key, required this.preferences, this.database});
@@ -136,6 +137,16 @@ class _EmberView extends StatelessWidget {
       darkTheme: AppTheme.dark(themeController.accent),
       themeMode: themeController.mode,
       scrollBehavior: const _EmberScrollBehavior(),
+      builder: (context, child) {
+        if (!isDesktopPlatform) return child ?? const SizedBox.shrink();
+        // 桌面端隐藏了原生标题栏，所有路由（含登录页、弹窗之上）都统一套上自绘标题栏。
+        return Column(
+          children: [
+            const AppTitleBar(),
+            Expanded(child: child ?? const SizedBox.shrink()),
+          ],
+        );
+      },
       routerConfig: AppRouter.router,
     );
   }

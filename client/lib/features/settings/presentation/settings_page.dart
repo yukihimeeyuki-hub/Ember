@@ -3,11 +3,15 @@ import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 
 import '../../../core/config/api_config.dart';
+import '../../../core/config/update_config.dart';
 import '../../../core/router/app_router.dart';
 import '../../../core/theme/accent_palette.dart';
 import '../../../core/theme/app_tokens.dart';
 import '../../../core/theme/theme_controller.dart';
+import '../../../core/update/update_dialog.dart';
+import '../../../core/update/update_service.dart';
 import '../../../shared/widgets/app_shell.dart';
+import '../../../shared/widgets/app_title_bar.dart';
 import '../../../shared/widgets/info_row.dart';
 import '../../../shared/widgets/surface_cards.dart';
 import '../../auth/presentation/auth_controller.dart';
@@ -298,10 +302,62 @@ class _AboutCard extends StatelessWidget {
             padding: EdgeInsets.only(bottom: 8),
           ),
           const InfoRow(label: '应用', value: 'Ember · 智学刷题'),
-          const InfoRow(label: '版本', value: '1.0.0+1'),
+          const InfoRow(label: '版本', value: UpdateConfig.currentVersion),
           InfoRow(label: '接口', value: ApiConfig.baseUrl),
+          if (isDesktopPlatform) ...[
+            const SizedBox(height: 8),
+            Align(
+              alignment: Alignment.centerLeft,
+              child: _CheckUpdateButton(),
+            ),
+          ],
         ],
       ),
+    );
+  }
+}
+
+class _CheckUpdateButton extends StatefulWidget {
+  const _CheckUpdateButton();
+
+  @override
+  State<_CheckUpdateButton> createState() => _CheckUpdateButtonState();
+}
+
+class _CheckUpdateButtonState extends State<_CheckUpdateButton> {
+  bool _checking = false;
+
+  Future<void> _check() async {
+    setState(() => _checking = true);
+    final result = await UpdateService.checkForUpdate();
+    if (!mounted) return;
+    setState(() => _checking = false);
+    if (result.hasUpdate && result.info != null) {
+      await showUpdateAvailableDialog(context, result.info!);
+      return;
+    }
+    final message = switch (result.status) {
+      UpdateCheckStatus.upToDate => '当前已是最新版本',
+      UpdateCheckStatus.failed => result.message ?? '检查更新失败',
+      UpdateCheckStatus.available => '发现新版本',
+    };
+    if (mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(message)));
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return TextButton.icon(
+      onPressed: _checking ? null : _check,
+      icon: _checking
+          ? const SizedBox(
+              width: 14,
+              height: 14,
+              child: CircularProgressIndicator(strokeWidth: 2),
+            )
+          : const Icon(Icons.system_update_alt_rounded, size: 18),
+      label: Text(_checking ? '检查中…' : '检查更新'),
     );
   }
 }

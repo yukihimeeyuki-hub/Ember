@@ -1,3 +1,4 @@
+import 'package:flutter/widgets.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../features/auth/presentation/login_page.dart';
@@ -24,7 +25,11 @@ class AppRouter {
   /// 由 `EmberApp` 注入，用于判断当前是否有登录令牌。
   static bool Function() isLoggedIn = () => false;
 
+  /// 根导航器 Key：用于在无 BuildContext 的场景（如启动后自动检查更新）弹窗。
+  static final GlobalKey<NavigatorState> rootNavigatorKey = GlobalKey<NavigatorState>();
+
   static final GoRouter router = GoRouter(
+    navigatorKey: rootNavigatorKey,
     initialLocation: RoutePaths.home,
     redirect: (context, state) {
       final path = state.matchedLocation;
